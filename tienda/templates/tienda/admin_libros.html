@@ -1,0 +1,335 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<!-- ENCABEZADO -->
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Gestión de libros</h1>
+
+        <p>
+            Administra el catálogo de Librería Letra Viva.
+        </p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_libro_agregar' %}"
+       class="boton-agregar">
+
+        <i class="fa-solid fa-plus"></i>
+        Agregar libro
+
+    </a>
+
+</div>
+
+
+<!-- BUSCADOR Y FILTROS -->
+
+<div class="crud-filtros">
+
+    <form method="GET" class="form-filtros">
+
+        <input type="search"
+               name="q"
+               value="{{ busqueda }}"
+               placeholder="Buscar por título, autor o ISBN..."
+               class="campo-formulario"
+               aria-label="Buscar libros">
+
+
+        <select name="categoria"
+                class="campo-formulario"
+                aria-label="Filtrar por categoría">
+
+            <option value="">
+                Todas las categorías
+            </option>
+
+            {% for categoria in categorias %}
+
+                <option value="{{ categoria.slug }}"
+                    {% if categoria_seleccionada == categoria.slug %}
+                        selected
+                    {% endif %}>
+
+                    {{ categoria.nombre }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <select name="estado"
+                class="campo-formulario"
+                aria-label="Filtrar por estado">
+
+            <option value="">
+                Todos los estados
+            </option>
+
+            <option value="disponible"
+                {% if estado_seleccionado == 'disponible' %}
+                    selected
+                {% endif %}>
+
+                Disponible
+
+            </option>
+
+            <option value="agotado"
+                {% if estado_seleccionado == 'agotado' %}
+                    selected
+                {% endif %}>
+
+                Agotado
+
+            </option>
+
+            <option value="inactivo"
+                {% if estado_seleccionado == 'inactivo' %}
+                    selected
+                {% endif %}>
+
+                Inactivo
+
+            </option>
+
+        </select>
+
+
+        <button type="submit" class="boton-agregar">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Buscar
+
+        </button>
+
+        <a href="{% url 'tienda:admin_libros' %}"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+</div>
+
+
+<!-- RESULTADOS -->
+
+<p class="total-resultados">
+
+    {{ total_resultados }} libro(s) encontrado(s)
+
+</p>
+
+
+<!-- TABLA DE LIBROS -->
+
+<div class="tabla-contenedor">
+
+    <table class="tabla-admin">
+
+        <thead>
+
+            <tr>
+
+                <th>Portada</th>
+                <th>Libro</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for libro in libros %}
+
+                <tr>
+
+                    <!-- PORTADA -->
+
+                    <td>
+
+                        {% if libro.imagen %}
+
+                            <img src="{{ libro.imagen.url }}"
+                                 alt="{{ libro.titulo }}"
+                                 class="portada-tabla">
+
+                        {% else %}
+
+                            <div class="portada-vacia">
+
+                                <i class="fa-solid fa-book"></i>
+
+                            </div>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- INFORMACIÓN -->
+
+                    <td>
+
+                        <strong class="titulo-tabla">
+                            {{ libro.titulo }}
+                        </strong>
+
+                        <small class="autor-tabla">
+                            {{ libro.autor }}
+                        </small>
+
+                    </td>
+
+
+                    <td>
+
+                        {{ libro.categoria.nombre }}
+
+                    </td>
+
+
+                    <!-- PRECIO -->
+
+                    <td>
+
+                        {% if libro.descuento > 0 %}
+
+                            <del class="precio-anterior">
+                                ${{ libro.precio|floatformat:2 }}
+                            </del>
+
+                        {% endif %}
+
+                        <strong class="precio-tabla">
+
+                            ${{ libro.precio_final|floatformat:2 }}
+
+                        </strong>
+
+                    </td>
+
+
+                    <!-- EXISTENCIAS -->
+
+                    <td>
+
+                        {{ libro.existencias }}
+
+                    </td>
+
+
+                    <!-- ESTADO -->
+
+                    <td>
+
+                        {% if not libro.disponible %}
+
+                            <span class="estado-inactivo">
+                                Inactivo
+                            </span>
+
+                        {% elif libro.existencias == 0 %}
+
+                            <span class="estado-agotado">
+                                Agotado
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-disponible">
+                                Disponible
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- ACCIONES -->
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'tienda:admin_libro_editar' libro.pk %}"
+                               class="boton-editar"
+                               title="Editar libro"
+                               aria-label="Editar {{ libro.titulo }}">
+
+                                <i class="fa-solid fa-pen-to-square"></i>
+
+                            </a>
+
+
+                            <a href="{% url 'tienda:admin_libro_eliminar' libro.pk %}"
+                               class="boton-eliminar"
+                               title="Eliminar libro"
+                               aria-label="Eliminar {{ libro.titulo }}">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7">
+
+                        <div class="tabla-vacia">
+
+                            <i class="fa-solid fa-book-open"></i>
+
+                            <h2>No hay libros para mostrar</h2>
+
+                            <p>
+                                Agrega un libro o modifica los filtros.
+                            </p>
+
+                            <a href="{% url 'tienda:admin_libro_agregar' %}"
+                               class="boton-agregar">
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Agregar libro
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

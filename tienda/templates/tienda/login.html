@@ -1,0 +1,109 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Iniciar sesión | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<section class="zona-autenticacion">
+
+    <div class="auth-contenedor">
+
+        <div class="auth-presentacion">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            <h2>¡Qué gusto tenerte de vuelta!</h2>
+
+            <p>
+                Siempre hay una nueva historia
+                esperando por ti.
+            </p>
+
+            <div class="auth-beneficios">
+
+                <p>
+                    <i class="fa-solid fa-heart"></i>
+                    Tus lecturas favoritas
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-star"></i>
+                    Comparte tus experiencias
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-box"></i>
+                    Consulta tus compras
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="auth-formulario">
+
+            <h1>Iniciar sesión</h1>
+
+            <p class="auth-subtitulo">
+                Ingresa a tu cuenta de Letra Viva.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-formulario">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for campo in form %}
+
+                    <div class="grupo-formulario">
+
+                        <label for="{{ campo.id_for_label }}">
+                            {{ campo.label }}
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.errors %}
+                            <div class="error-formulario">
+                                {{ campo.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="boton-auth">
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+            <p class="auth-enlace">
+
+                ¿Todavía no tienes una cuenta?
+
+                <a href="{% url 'tienda:registro' %}">
+                    Regístrate aquí
+                </a>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

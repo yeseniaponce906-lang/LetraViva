@@ -1,0 +1,290 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+{{ pedido.numero_pedido }} | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="pedidos-contenedor">
+
+    <div class="carrito-encabezado">
+
+        <div>
+
+            <h1>Detalle del pedido</h1>
+
+            <p>{{ pedido.numero_pedido }}</p>
+
+        </div>
+
+        {% if user.is_staff %}
+
+            <a href="{% url 'tienda:admin_pedidos' %}"
+               class="boton-limpiar">
+
+                Regresar al administrador
+
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'tienda:mis_pedidos' %}"
+               class="boton-limpiar">
+
+                Regresar a mis pedidos
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- INFORMACIÓN GENERAL -->
+
+    <section class="detalle-seccion">
+
+        <h2>Información del pedido</h2>
+
+        <div class="pedido-datos-grid">
+
+            <div>
+
+                <span>Número de pedido</span>
+
+                <strong>{{ pedido.numero_pedido }}</strong>
+
+            </div>
+
+            <div>
+
+                <span>Fecha de compra</span>
+
+                <strong>
+
+                    {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Estado</span>
+
+                <strong class="estado-pedido estado-{{ pedido.estado }}">
+
+                    {{ pedido.get_estado_display }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Método de pago</span>
+
+                <strong>
+
+                    {{ pedido.get_metodo_pago_display }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DATOS DE ENVÍO -->
+
+    <section class="detalle-seccion">
+
+        <h2>
+
+            <i class="fa-solid fa-location-dot"></i>
+
+            Datos de envío
+
+        </h2>
+
+        <div class="pedido-direccion">
+
+            <strong>{{ pedido.nombre_completo }}</strong>
+
+            <p>{{ pedido.email }}</p>
+
+            <p>Teléfono: {{ pedido.telefono }}</p>
+
+            <p>{{ pedido.direccion }}</p>
+
+            <p>{{ pedido.colonia }}</p>
+
+            <p>
+
+                C.P. {{ pedido.codigo_postal }},
+                {{ pedido.ciudad }},
+                {{ pedido.estado_envio }}
+
+            </p>
+
+            {% if pedido.referencias %}
+
+                <p>
+
+                    Referencias:
+                    {{ pedido.referencias }}
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- PRODUCTOS DEL PEDIDO -->
+
+    <section class="detalle-seccion">
+
+        <h2>Libros del pedido</h2>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-admin">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Portada</th>
+                        <th>Libro</th>
+                        <th>Cantidad</th>
+                        <th>Precio unitario</th>
+                        <th>Subtotal</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for detalle in pedido.detalles.all %}
+
+                        <tr>
+
+                            <td>
+
+                                {% if detalle.libro.imagen %}
+
+                                    <img src="{{ detalle.libro.imagen.url }}"
+                                         alt="{{ detalle.titulo }}"
+                                         class="portada-tabla">
+
+                                {% else %}
+
+                                    <i class="fa-solid fa-book"></i>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <strong>{{ detalle.titulo }}</strong>
+
+                                <small class="autor-tabla">
+
+                                    {{ detalle.autor }}
+
+                                </small>
+
+                            </td>
+
+                            <td>{{ detalle.cantidad }}</td>
+
+                            <td>
+
+                                ${{ detalle.precio_unitario|floatformat:2 }}
+
+                            </td>
+
+                            <td>
+
+                                ${{ detalle.subtotal|floatformat:2 }}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="pedido-totales">
+
+            <div class="resumen-linea">
+
+                <span>Subtotal original</span>
+
+                <strong>
+
+                    ${{ pedido.subtotal|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+            <div class="resumen-linea resumen-ahorro">
+
+                <span>Descuentos</span>
+
+                <strong>
+
+                    -${{ pedido.descuento|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+            <div class="resumen-linea">
+
+                <span>Envío</span>
+
+                <strong>
+
+                    ${{ pedido.costo_envio|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+            <div class="resumen-total">
+
+                <span>Total del pedido</span>
+
+                <strong>
+
+                    ${{ pedido.total|floatformat:2 }}
+
+                    <small>MXN</small>
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

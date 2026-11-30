@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 420 130">
+
+    <g transform="translate(8,20)">
+
+        <path d="M48 28 Q25 10 3 20 L3 83 Q25 70 48 94 Z"
+              fill="#65172c"/>
+
+        <path d="M53 28 Q76 10 98 20 L98 83 Q76 70 53 94 Z"
+              fill="#65172c"/>
+
+        <path d="M14 35 Q30 28 40 39"
+              fill="none"
+              stroke="#c5a065"
+              stroke-width="2.5"
+              stroke-linecap="round"/>
+
+        <path d="M14 49 Q30 42 40 53"
+              fill="none"
+              stroke="#c5a065"
+              stroke-width="2.5"
+              stroke-linecap="round"/>
+
+        <path d="M61 39 Q76 28 87 35"
+              fill="none"
+              stroke="#c5a065"
+              stroke-width="2.5"
+              stroke-linecap="round"/>
+
+        <path d="M61 53 Q76 42 87 49"
+              fill="none"
+              stroke="#c5a065"
+              stroke-width="2.5"
+              stroke-linecap="round"/>
+
+        <path d="M76 -15
+                 L81 -4
+                 L93 -3
+                 L84 5
+                 L86 17
+                 L76 11
+                 L65 17
+                 L67 5
+                 L58 -3
+                 L71 -4 Z"
+              fill="#c5a065"/>
+
+    </g>
+
+    <text x="125"
+          y="39"
+          font-family="Georgia, serif"
+          font-size="27"
+          font-weight="bold"
+          fill="#65172c">
+
+        Librería
+
+    </text>
+
+    <text x="120"
+          y="86"
+          font-family="Georgia, serif"
+          font-size="53"
+          font-weight="bold"
+          fill="#65172c">
+
+        Letra Viva
+
+    </text>
+
+    <text x="125"
+          y="110"
+          font-family="Arial, sans-serif"
+          font-size="10"
+          font-weight="bold"
+          letter-spacing="1.6"
+          fill="#48101f">
+
+        TUS LIBROS, SIEMPRE CONTIGO
+
+    </text>
+
+</svg>

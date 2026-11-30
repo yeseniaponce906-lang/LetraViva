@@ -1,0 +1,810 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+{{ libro.titulo }} | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="detalle-contenedor">
+
+    <!-- =========================================
+         RUTA DE NAVEGACIÓN
+    ========================================== -->
+
+    <div class="ruta-libro">
+
+        <a href="{% url 'tienda:inicio' %}">
+
+            Inicio
+
+        </a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a href="{% url 'tienda:inicio' %}?categoria={{ libro.categoria.slug|urlencode }}#catalogo">
+
+            {{ libro.categoria.nombre }}
+
+        </a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>{{ libro.titulo }}</span>
+
+    </div>
+
+
+    <!-- =========================================
+         INFORMACIÓN PRINCIPAL DEL LIBRO
+    ========================================== -->
+
+    <section class="detalle-principal">
+
+        <!-- PORTADA -->
+
+        <div class="detalle-portada">
+
+            {% if libro.imagen %}
+
+                <img src="{{ libro.imagen.url }}"
+                     alt="{{ libro.titulo }}">
+
+            {% else %}
+
+                <i class="fa-solid fa-book-open"></i>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- INFORMACIÓN DEL LIBRO -->
+
+        <div class="detalle-informacion">
+
+            <span class="detalle-categoria">
+
+                {{ libro.categoria.nombre }}
+
+            </span>
+
+            <h1>{{ libro.titulo }}</h1>
+
+            <p class="detalle-autor">
+
+                Por {{ libro.autor }}
+
+            </p>
+
+
+            <!-- =========================================
+                 CALIFICACIÓN
+            ========================================== -->
+
+            <div class="detalle-calificacion">
+
+                {% for estrella in estrellas %}
+
+                    <i class="{% if estrella <= promedio %}fa-solid{% else %}fa-regular{% endif %} fa-star"></i>
+
+                {% endfor %}
+
+                {% if total_resenas %}
+
+                    <strong>
+
+                        {{ promedio|floatformat:1 }}/5
+
+                    </strong>
+
+                    <a href="#opiniones">
+
+                        <span>
+
+                            ({{ total_resenas }} opiniones)
+
+                        </span>
+
+                    </a>
+
+                {% else %}
+
+                    <span>Sin reseñas todavía</span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- =========================================
+                 PRECIO Y DESCUENTO
+            ========================================== -->
+
+            <div class="detalle-precios">
+
+                {% if libro.descuento > 0 %}
+
+                    <del>
+
+                        ${{ libro.precio|floatformat:2 }}
+
+                    </del>
+
+                {% endif %}
+
+                <div class="detalle-precio-final">
+
+                    ${{ libro.precio_final|floatformat:2 }}
+
+                    <small>MXN</small>
+
+                    {% if libro.descuento > 0 %}
+
+                        <span class="descuento-detalle">
+
+                            -{{ libro.descuento }}%
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 EXISTENCIAS
+            ========================================== -->
+
+            {% if libro.existencias > 0 %}
+
+                <p class="detalle-disponible">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    {{ libro.existencias }} unidades disponibles
+
+                </p>
+
+            {% else %}
+
+                <p class="libro-agotado">
+
+                    <i class="fa-solid fa-circle-xmark"></i>
+
+                    Producto agotado
+
+                </p>
+
+            {% endif %}
+
+
+            <!-- ENVÍO RÁPIDO -->
+
+            {% if libro.envio_rapido and libro.existencias > 0 %}
+
+                <p class="detalle-envio">
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    Envío rápido disponible
+
+                </p>
+
+            {% endif %}
+
+
+            <!-- LIBRO IMPORTADO -->
+
+            {% if libro.importado %}
+
+                <p class="detalle-envio">
+
+                    <i class="fa-solid fa-plane"></i>
+
+                    Libro importado
+
+                </p>
+
+            {% endif %}
+
+
+            <!-- =========================================
+                 CARRITO DE COMPRAS Y FAVORITOS
+            ========================================== -->
+
+            {% if not user.is_staff %}
+
+                <div class="detalle-compra">
+
+                    {% if user.is_authenticated %}
+
+
+                        <!-- =========================================
+                             AGREGAR AL CARRITO
+                        ========================================== -->
+
+                        {% if libro.existencias > 0 %}
+
+                            <form method="POST"
+                                  action="{% url 'tienda:agregar_carrito' libro.pk %}"
+                                  class="form-compra-detalle">
+
+                                {% csrf_token %}
+
+
+                                <!-- SELECTOR DE CANTIDAD -->
+
+                                <input type="number"
+                                       name="cantidad"
+                                       id="cantidad-libro"
+                                       value="1"
+                                       min="1"
+                                       max="{{ libro.existencias }}"
+                                       step="1"
+                                       aria-label="Cantidad de libros"
+                                       required>
+
+
+                                <!-- BOTÓN AGREGAR -->
+
+                                <button type="submit"
+                                        class="boton-agregar">
+
+                                    <i class="fa-solid fa-cart-shopping"></i>
+
+                                    Agregar al carrito
+
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+
+                            <!-- PRODUCTO AGOTADO -->
+
+                            <button type="button"
+                                    class="boton-agregar"
+                                    disabled>
+
+                                <i class="fa-solid fa-box-open"></i>
+
+                                Producto agotado
+
+                            </button>
+
+                        {% endif %}
+
+
+                        <!-- =========================================
+                             SISTEMA DE FAVORITOS
+                        ========================================== -->
+
+                        {% if libro.pk in favoritos_ids %}
+
+
+                            <!-- LIBRO GUARDADO EN FAVORITOS -->
+
+                            <form method="POST"
+                                  action="{% url 'tienda:eliminar_favorito' libro.pk %}">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="origen"
+                                       value="detalle">
+
+                                <button type="submit"
+                                        class="boton-favorito-detalle favorito-activo"
+                                        title="Quitar de favoritos"
+                                        aria-label="Quitar de favoritos">
+
+                                    <i class="fa-solid fa-heart"></i>
+
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+
+                            <!-- AGREGAR A FAVORITOS -->
+
+                            <form method="POST"
+                                  action="{% url 'tienda:agregar_favorito' libro.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="boton-favorito-detalle"
+                                        title="Agregar a favoritos"
+                                        aria-label="Agregar a favoritos">
+
+                                    <i class="fa-regular fa-heart"></i>
+
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    {% else %}
+
+
+                        <!-- =========================================
+                             VISITANTE SIN SESIÓN
+                        ========================================== -->
+
+                        {% if libro.existencias > 0 %}
+
+                            <a href="{% url 'tienda:login' %}"
+                               class="boton-agregar">
+
+                                <i class="fa-solid fa-user"></i>
+
+                                Inicia sesión para comprar
+
+                            </a>
+
+                        {% else %}
+
+                            <button type="button"
+                                    class="boton-agregar"
+                                    disabled>
+
+                                <i class="fa-solid fa-box-open"></i>
+
+                                Producto agotado
+
+                            </button>
+
+                        {% endif %}
+
+
+                        <!-- FAVORITOS PARA VISITANTES -->
+
+                        <a href="{% url 'tienda:login' %}"
+                           class="boton-favorito-detalle"
+                           title="Inicia sesión para guardar favoritos"
+                           aria-label="Inicia sesión para guardar favoritos">
+
+                            <i class="fa-regular fa-heart"></i>
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =========================================
+                 BENEFICIOS DE LA TIENDA
+            ========================================== -->
+
+            <div class="detalle-beneficios">
+
+                <span>
+
+                    <i class="fa-solid fa-truck"></i>
+
+                    Envíos a todo México
+
+                </span>
+
+                <span>
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    Librería Letra Viva
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+         DESCRIPCIÓN DEL LIBRO
+    ========================================== -->
+
+    <section class="detalle-seccion">
+
+        <h2>Descripción del libro</h2>
+
+        <div class="descripcion-detalle">
+
+            {{ libro.descripcion|linebreaksbr }}
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+         CARACTERÍSTICAS DEL LIBRO
+    ========================================== -->
+
+    <section class="detalle-seccion">
+
+        <h2>Detalles del libro</h2>
+
+        <table class="tabla-detalle">
+
+
+            <!-- AUTOR -->
+
+            <tr>
+
+                <th>Autor</th>
+
+                <td>{{ libro.autor }}</td>
+
+            </tr>
+
+
+            <!-- EDITORIAL -->
+
+            <tr>
+
+                <th>Editorial</th>
+
+                <td>
+
+                    {{ libro.editorial|default:"No especificada" }}
+
+                </td>
+
+            </tr>
+
+
+            <!-- ISBN -->
+
+            <tr>
+
+                <th>ISBN</th>
+
+                <td>
+
+                    {{ libro.isbn|default:"No especificado" }}
+
+                </td>
+
+            </tr>
+
+
+            <!-- CATEGORÍA -->
+
+            <tr>
+
+                <th>Categoría</th>
+
+                <td>
+
+                    {{ libro.categoria.nombre }}
+
+                </td>
+
+            </tr>
+
+
+            <!-- FORMATO -->
+
+            <tr>
+
+                <th>Formato</th>
+
+                <td>
+
+                    {{ libro.get_formato_display }}
+
+                </td>
+
+            </tr>
+
+
+            <!-- CONDICIÓN -->
+
+            <tr>
+
+                <th>Condición</th>
+
+                <td>
+
+                    {{ libro.get_condicion_display }}
+
+                </td>
+
+            </tr>
+
+
+            <!-- IDIOMA -->
+
+            <tr>
+
+                <th>Idioma</th>
+
+                <td>{{ libro.idioma }}</td>
+
+            </tr>
+
+
+            <!-- NÚMERO DE PÁGINAS -->
+
+            <tr>
+
+                <th>Número de páginas</th>
+
+                <td>{{ libro.paginas }}</td>
+
+            </tr>
+
+        </table>
+
+    </section>
+
+
+    <!-- =========================================
+         RESEÑAS Y CALIFICACIONES
+    ========================================== -->
+
+    <section class="detalle-seccion" id="opiniones">
+
+        <h2>Opiniones de los lectores</h2>
+
+
+        <!-- RESUMEN DE RESEÑAS -->
+
+        <div class="resumen-resenas">
+
+            <div class="promedio-resenas">
+
+                <strong>
+
+                    {% if total_resenas %}
+
+                        {{ promedio|floatformat:1 }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </strong>
+
+
+                <!-- ESTRELLAS DEL PROMEDIO -->
+
+                <div class="estrellas-resena">
+
+                    {% for estrella in estrellas %}
+
+                        <i class="{% if estrella <= promedio %}fa-solid{% else %}fa-regular{% endif %} fa-star"></i>
+
+                    {% endfor %}
+
+                </div>
+
+                <p>
+
+                    {{ total_resenas }} opiniones
+
+                </p>
+
+            </div>
+
+
+            <!-- =========================================
+                 ACCIONES DE LAS RESEÑAS
+            ========================================== -->
+
+            <div class="acciones-resenas">
+
+                {% if user.is_authenticated %}
+
+                    {% if not user.is_staff %}
+
+                        {% if mi_resena %}
+
+
+                            <!-- EDITAR MI RESEÑA -->
+
+                            <a href="{% url 'tienda:editar_resena' mi_resena.pk %}"
+                               class="boton-agregar">
+
+                                <i class="fa-solid fa-pen"></i>
+
+                                Editar mi reseña
+
+                            </a>
+
+
+                            <!-- ELIMINAR MI RESEÑA -->
+
+                            <a href="{% url 'tienda:eliminar_resena' mi_resena.pk %}"
+                               class="boton-limpiar">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                                Eliminar mi reseña
+
+                            </a>
+
+
+                            <!-- RESEÑA OCULTA -->
+
+                            {% if not mi_resena.visible %}
+
+                                <p>
+
+                                    Tu reseña está oculta por moderación.
+
+                                </p>
+
+                            {% endif %}
+
+                        {% else %}
+
+
+                            <!-- PUBLICAR RESEÑA -->
+
+                            <a href="{% url 'tienda:crear_resena' libro.pk %}"
+                               class="boton-agregar">
+
+                                <i class="fa-solid fa-pen"></i>
+
+                                Escribir reseña
+
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% else %}
+
+
+                    <!-- INICIAR SESIÓN PARA OPINAR -->
+
+                    <a href="{% url 'tienda:login' %}"
+                       class="boton-agregar">
+
+                        <i class="fa-solid fa-user"></i>
+
+                        Inicia sesión para opinar
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================
+             LISTADO DE RESEÑAS
+        ========================================== -->
+
+        {% for resena in resenas %}
+
+            <article class="tarjeta-resena">
+
+
+                <!-- INFORMACIÓN DEL USUARIO -->
+
+                <div class="resena-usuario">
+
+                    <div class="avatar-resena">
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+
+                            {{ resena.usuario.first_name|default:resena.usuario.username }}
+
+                        </strong>
+
+                        <small>
+
+                            {{ resena.fecha_creacion|date:"d/m/Y" }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CALIFICACIÓN INDIVIDUAL -->
+
+                <div class="estrellas-resena">
+
+                    {% for estrella in estrellas %}
+
+                        <i class="{% if estrella <= resena.calificacion %}fa-solid{% else %}fa-regular{% endif %} fa-star"></i>
+
+                    {% endfor %}
+
+                    <strong>
+
+                        {{ resena.calificacion }}/5
+
+                    </strong>
+
+                </div>
+
+
+                <!-- COMENTARIO DEL CLIENTE -->
+
+                <p>
+
+                    {{ resena.comentario|linebreaksbr }}
+
+                </p>
+
+            </article>
+
+        {% empty %}
+
+
+            <!-- LIBRO SIN RESEÑAS -->
+
+            <div class="resenas-vacias">
+
+                <i class="fa-regular fa-comments"></i>
+
+                <h3>Todavía no hay reseñas</h3>
+
+                <p>
+
+                    ¡Sé el primero en compartir tu opinión!
+
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- =========================================
+         LIBROS RELACIONADOS
+    ========================================== -->
+
+    {% if relacionados %}
+
+        <section class="detalle-seccion">
+
+            <h2>También te puede interesar</h2>
+
+            <div class="grid-libros">
+
+                {% for libro in relacionados %}
+
+                    {% include 'tienda/tarjeta_libro.html' %}
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

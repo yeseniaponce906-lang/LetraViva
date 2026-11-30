@@ -1,0 +1,90 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Mis favoritos | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="favoritos-contenedor">
+
+    <!-- ENCABEZADO -->
+
+    <div class="carrito-encabezado">
+
+        <div>
+
+            <h1>
+
+                <i class="fa-solid fa-heart"></i>
+
+                Mis favoritos
+
+            </h1>
+
+            <p>
+
+                Tienes {{ total_favoritos }} libro(s)
+                disponible(s) guardado(s).
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'tienda:perfil' %}"
+           class="boton-limpiar">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Mi cuenta
+
+        </a>
+
+    </div>
+
+
+    <!-- LIBROS FAVORITOS -->
+
+    {% if libros %}
+
+        <div class="grid-favoritos">
+
+            {% for libro in libros %}
+
+                {% include 'tienda/tarjeta_libro.html' with origen_favorito='favoritos' %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="carrito-vacio">
+
+            <i class="fa-regular fa-heart"></i>
+
+            <h2>No tienes favoritos disponibles</h2>
+
+            <p>
+
+                Explora nuestro catálogo y guarda
+                los libros que más te gusten.
+
+            </p>
+
+            <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+               class="boton-agregar">
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Explorar catálogo
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

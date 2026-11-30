@@ -1,0 +1,172 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Mis pedidos | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="pedidos-contenedor">
+
+    <div class="carrito-encabezado">
+
+        <div>
+
+            <h1>
+
+                <i class="fa-solid fa-box"></i>
+
+                Mis pedidos
+
+            </h1>
+
+            <p>Consulta tu historial de compras.</p>
+
+        </div>
+
+        <a href="{% url 'tienda:perfil' %}"
+           class="boton-limpiar">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Mi cuenta
+
+        </a>
+
+    </div>
+
+
+    {% for pedido in pedidos %}
+
+        <article class="pedido-tarjeta">
+
+            <div class="pedido-tarjeta-header">
+
+                <div>
+
+                    <small>Número de pedido</small>
+
+                    <h2>{{ pedido.numero_pedido }}</h2>
+
+                </div>
+
+                <span class="estado-pedido estado-{{ pedido.estado }}">
+
+                    {{ pedido.get_estado_display }}
+
+                </span>
+
+            </div>
+
+
+            <div class="pedido-datos-grid">
+
+                <div>
+
+                    <span>Fecha de compra</span>
+
+                    <strong>
+
+                        {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Productos</span>
+
+                    <strong>
+
+                        {{ pedido.cantidad_productos }} libro(s)
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Método de pago</span>
+
+                    <strong>
+
+                        {{ pedido.get_metodo_pago_display }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Total</span>
+
+                    <strong class="checkout-precio">
+
+                        ${{ pedido.total|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="pedido-libros-mini">
+
+                {% for detalle in pedido.detalles.all %}
+
+                    <span>
+
+                        <i class="fa-solid fa-book"></i>
+
+                        {{ detalle.titulo }}
+
+                        × {{ detalle.cantidad }}
+
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-acciones">
+
+                <a href="{% url 'tienda:detalle_pedido' pedido.pk %}"
+                   class="boton-agregar">
+
+                    Ver detalles del pedido
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="carrito-vacio">
+
+            <i class="fa-solid fa-box-open"></i>
+
+            <h2>Todavía no tienes pedidos</h2>
+
+            <p>Explora nuestro catálogo y realiza tu primera compra.</p>
+
+            <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+               class="boton-agregar">
+
+                Explorar catálogo
+
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

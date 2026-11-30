@@ -1,0 +1,1405 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<!-- =========================================
+     ENCABEZADO DEL DASHBOARD
+========================================== -->
+
+<div class="panel-encabezado">
+
+    <h1>Panel de administración</h1>
+
+    <p>
+        Bienvenido, {{ user.first_name|default:user.username }}.
+        Administra Librería Letra Viva desde aquí.
+    </p>
+
+</div>
+
+
+<!-- =========================================
+     ESTADÍSTICAS PRINCIPALES
+========================================== -->
+
+<div class="panel-estadisticas dashboard-estadisticas">
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-book"></i>
+
+        <h2>{{ total_libros|default:0 }}</h2>
+
+        <p>Libros registrados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-layer-group"></i>
+
+        <h2>{{ total_categorias|default:0 }}</h2>
+
+        <p>Categorías registradas</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-users"></i>
+
+        <h2>{{ total_clientes|default:0 }}</h2>
+
+        <p>Clientes registrados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-box-open"></i>
+
+        <h2>{{ libros_disponibles|default:0 }}</h2>
+
+        <p>Títulos disponibles</p>
+
+    </article>
+
+
+    <article class="estadistica estadistica-ventas">
+
+        <i class="fa-solid fa-wallet"></i>
+
+        <h2>${{ ventas_totales|default:0|floatformat:2 }}</h2>
+
+        <p>Importe de compras registradas</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-money-bill-wave"></i>
+
+        <h2>${{ importe_entregado|default:0|floatformat:2 }}</h2>
+
+        <p>Importe de pedidos entregados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-cart-shopping"></i>
+
+        <h2>{{ total_pedidos|default:0 }}</h2>
+
+        <p>Pedidos registrados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-chart-line"></i>
+
+        <h2>{{ unidades_vendidas|default:0 }}</h2>
+
+        <p>Libros comprados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-clock"></i>
+
+        <h2>{{ pedidos_pendientes|default:0 }}</h2>
+
+        <p>Pedidos pendientes</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        <h2>{{ pedidos_confirmados|default:0 }}</h2>
+
+        <p>Pedidos confirmados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-boxes-packing"></i>
+
+        <h2>{{ pedidos_preparacion|default:0 }}</h2>
+
+        <p>Pedidos en preparación</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-truck"></i>
+
+        <h2>{{ pedidos_enviados|default:0 }}</h2>
+
+        <p>Pedidos enviados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-truck-fast"></i>
+
+        <h2>{{ pedidos_entregados|default:0 }}</h2>
+
+        <p>Pedidos entregados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-book-open"></i>
+
+        <h2>{{ unidades_entregadas|default:0 }}</h2>
+
+        <p>Libros entregados</p>
+
+    </article>
+
+
+    <article class="estadistica estadistica-alerta">
+
+        <i class="fa-solid fa-circle-xmark"></i>
+
+        <h2>{{ pedidos_cancelados|default:0 }}</h2>
+
+        <p>Pedidos cancelados</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-star"></i>
+
+        <h2>{{ total_resenas|default:0 }}</h2>
+
+        <p>Reseñas visibles</p>
+
+    </article>
+
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-heart"></i>
+
+        <h2>{{ total_favoritos|default:0 }}</h2>
+
+        <p>Libros guardados en favoritos</p>
+
+    </article>
+
+
+    <article class="estadistica estadistica-alerta">
+
+        <i class="fa-solid fa-triangle-exclamation"></i>
+
+        <h2>{{ total_stock_bajo|default:0 }}</h2>
+
+        <p>Libros con poco stock</p>
+
+    </article>
+
+
+    <article class="estadistica estadistica-alerta">
+
+        <i class="fa-solid fa-box"></i>
+
+        <h2>{{ total_agotados|default:0 }}</h2>
+
+        <p>Libros agotados</p>
+
+    </article>
+
+</div>
+
+
+<!-- =========================================
+     GRÁFICA DE COMPRAS MENSUALES
+========================================== -->
+
+<section class="dashboard-seccion">
+
+    <div class="dashboard-encabezado">
+
+        <div>
+
+            <h2>
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Compras por mes
+
+            </h2>
+
+            <p>
+
+                Comparación de compras registradas y pedidos
+                entregados durante los últimos seis meses,
+                agrupados por fecha de compra.
+
+            </p>
+
+            <p>
+
+                Las compras canceladas no se incluyen
+                en los importes de la gráfica.
+
+            </p>
+
+        </div>
+
+        <span class="dashboard-periodo">
+
+            Últimos 6 meses
+
+        </span>
+
+    </div>
+
+
+    <!-- CANVAS DE CHART.JS -->
+
+    <div class="dashboard-grafica">
+
+        <canvas id="graficaVentas"
+                aria-label="Gráfica de compras y entregas mensuales"
+                role="img">
+
+        </canvas>
+
+    </div>
+
+
+    <!-- AVISO DE ERROR -->
+
+    <p id="avisoGrafica"
+       class="dashboard-vacio"
+       hidden>
+
+        No fue posible cargar la gráfica.
+        Las demás estadísticas siguen disponibles.
+
+    </p>
+
+</section>
+
+
+<!-- =========================================
+     LIBROS MÁS VENDIDOS E INVENTARIO
+========================================== -->
+
+<div class="dashboard-grid">
+
+
+    <!-- LIBROS MÁS VENDIDOS -->
+
+    <section class="dashboard-seccion">
+
+        <h2>
+
+            <i class="fa-solid fa-trophy"></i>
+
+            Libros más vendidos
+
+        </h2>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-admin tabla-dashboard">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Posición</th>
+                        <th>Libro</th>
+                        <th>Unidades</th>
+                        <th>Importe</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for libro in libros_mas_vendidos %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+
+                                    #{{ forloop.counter }}
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                <strong class="titulo-tabla">
+
+                                    {{ libro.libro__titulo }}
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ libro.unidades }}
+
+                            </td>
+
+                            <td>
+
+                                <strong class="precio-tabla">
+
+                                    ${{ libro.importe|floatformat:2 }}
+
+                                </strong>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="4"
+                                class="dashboard-vacio">
+
+                                Todavía no hay compras registradas
+                                que no estén canceladas.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- INVENTARIO BAJO -->
+
+    <section class="dashboard-seccion">
+
+        <h2>
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+            Alertas de inventario
+
+        </h2>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-admin tabla-dashboard">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Libro</th>
+                        <th>Stock</th>
+                        <th>Acción</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for libro in libros_stock_bajo %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ libro.titulo }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="stock-bajo">
+
+                                    {{ libro.existencias }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'tienda:admin_libro_editar' libro.pk %}"
+                                   class="boton-editar"
+                                   title="Actualizar inventario"
+                                   aria-label="Actualizar inventario">
+
+                                    <i class="fa-solid fa-pen"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="3"
+                                class="dashboard-vacio">
+
+                                No hay libros con stock bajo.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{% url 'tienda:admin_libros' %}?estado=agotado"
+           class="dashboard-enlace">
+
+            Consultar libros agotados
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </a>
+
+    </section>
+
+</div>
+
+
+<!-- =========================================
+     LIBROS COMPRADOS RECIENTEMENTE
+========================================== -->
+
+<section class="dashboard-seccion">
+
+    <div class="dashboard-encabezado">
+
+        <div>
+
+            <h2>
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Libros comprados recientemente
+
+            </h2>
+
+            <p>
+
+                Consulta los últimos libros adquiridos
+                por los clientes de Librería Letra Viva.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'tienda:admin_pedidos' %}"
+           class="boton-limpiar">
+
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            Ver pedidos
+
+        </a>
+
+    </div>
+
+
+    <div class="tabla-contenedor">
+
+        <table class="tabla-admin">
+
+            <thead>
+
+                <tr>
+
+                    <th>Portada</th>
+                    <th>Libro</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Cantidad</th>
+                    <th>Precio unitario</th>
+                    <th>Subtotal</th>
+                    <th>Estado</th>
+                    <th>Pedido</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for detalle in libros_comprados %}
+
+                    <tr>
+
+
+                        <!-- PORTADA -->
+
+                        <td>
+
+                            {% if detalle.libro.imagen %}
+
+                                <img src="{{ detalle.libro.imagen.url }}"
+                                     alt="{{ detalle.titulo }}"
+                                     class="portada-tabla">
+
+                            {% else %}
+
+                                <div class="portada-vacia">
+
+                                    <i class="fa-solid fa-book"></i>
+
+                                </div>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- INFORMACIÓN DEL LIBRO -->
+
+                        <td>
+
+                            <strong class="titulo-tabla">
+
+                                {{ detalle.titulo }}
+
+                            </strong>
+
+                            <span class="autor-tabla">
+
+                                {{ detalle.autor }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- CLIENTE -->
+
+                        <td>
+
+                            {{ detalle.pedido.nombre_completo }}
+
+                            <small class="autor-tabla">
+
+                                @{{ detalle.pedido.usuario.username }}
+
+                            </small>
+
+                        </td>
+
+
+                        <!-- FECHA -->
+
+                        <td>
+
+                            {{ detalle.pedido.fecha_creacion|date:"d/m/Y" }}
+
+                            <small class="autor-tabla">
+
+                                {{ detalle.pedido.fecha_creacion|date:"H:i" }}
+
+                            </small>
+
+                        </td>
+
+
+                        <!-- CANTIDAD -->
+
+                        <td>
+
+                            <strong>
+
+                                {{ detalle.cantidad }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- PRECIO UNITARIO -->
+
+                        <td>
+
+                            ${{ detalle.precio_unitario|floatformat:2 }}
+
+                        </td>
+
+
+                        <!-- SUBTOTAL -->
+
+                        <td>
+
+                            <strong class="precio-tabla">
+
+                                ${{ detalle.subtotal|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            <span class="estado-pedido estado-{{ detalle.pedido.estado }}">
+
+                                {{ detalle.pedido.get_estado_display }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- VER PEDIDO -->
+
+                        <td>
+
+                            <a href="{% url 'tienda:detalle_pedido' detalle.pedido.pk %}"
+                               class="boton-editar"
+                               title="Consultar pedido"
+                               aria-label="Consultar pedido">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            <div class="tabla-vacia">
+
+                                <i class="fa-solid fa-book-open"></i>
+
+                                <h2>
+
+                                    Todavía no hay libros comprados
+
+                                </h2>
+
+                                <p>
+
+                                    Los libros aparecerán aquí cuando
+                                    los clientes registren sus compras.
+
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     PEDIDOS RECIENTES
+========================================== -->
+
+<section class="dashboard-seccion">
+
+    <div class="dashboard-encabezado">
+
+        <div>
+
+            <h2>
+
+                <i class="fa-solid fa-box"></i>
+
+                Pedidos recientes
+
+            </h2>
+
+            <p>
+
+                Consulta las últimas compras registradas
+                y su estado actual.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'tienda:admin_pedidos' %}"
+           class="boton-limpiar">
+
+            Ver todos
+
+        </a>
+
+    </div>
+
+
+    <div class="tabla-contenedor">
+
+        <table class="tabla-admin">
+
+            <thead>
+
+                <tr>
+
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Libros</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for pedido in pedidos_recientes %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong class="titulo-tabla">
+
+                                {{ pedido.numero_pedido }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ pedido.nombre_completo }}
+
+                        </td>
+
+                        <td>
+
+                            {{ pedido.fecha_creacion|date:"d/m/Y" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ pedido.cantidad_productos }}
+
+                        </td>
+
+                        <td>
+
+                            <strong class="precio-tabla">
+
+                                ${{ pedido.total|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <span class="estado-pedido estado-{{ pedido.estado }}">
+
+                                {{ pedido.get_estado_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'tienda:detalle_pedido' pedido.pk %}"
+                               class="boton-editar"
+                               title="Consultar pedido"
+                               aria-label="Consultar pedido">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="dashboard-vacio">
+
+                            Todavía no hay pedidos registrados.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     ACCESOS RÁPIDOS
+========================================== -->
+
+<section class="dashboard-seccion">
+
+    <h2>
+
+        <i class="fa-solid fa-bolt"></i>
+
+        Accesos rápidos
+
+    </h2>
+
+    <div class="panel-accesos dashboard-accesos">
+
+
+        <!-- AGREGAR LIBRO -->
+
+        <a href="{% url 'tienda:admin_libro_agregar' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-book-medical"></i>
+
+            <h3>Agregar libro</h3>
+
+            <p>Registra nuevos títulos.</p>
+
+        </a>
+
+
+        <!-- GESTIONAR LIBROS -->
+
+        <a href="{% url 'tienda:admin_libros' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            <h3>Gestionar libros</h3>
+
+            <p>Administra el catálogo.</p>
+
+        </a>
+
+
+        <!-- GESTIONAR USUARIOS -->
+
+        <a href="{% url 'tienda:admin_usuarios' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-users"></i>
+
+            <h3>Gestionar usuarios</h3>
+
+            <p>Consulta las cuentas registradas.</p>
+
+        </a>
+
+
+        <!-- GESTIONAR PEDIDOS -->
+
+        <a href="{% url 'tienda:admin_pedidos' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <h3>Gestionar pedidos</h3>
+
+            <p>Administra las compras.</p>
+
+        </a>
+
+
+        <!-- CATEGORÍAS -->
+
+        <a href="{% url 'tienda:admin_categorias' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <h3>Categorías</h3>
+
+            <p>Organiza los libros.</p>
+
+        </a>
+
+
+        <!-- RESEÑAS -->
+
+        <a href="{% url 'tienda:admin_resenas' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-star"></i>
+
+            <h3>Gestionar reseñas</h3>
+
+            <p>Modera las opiniones.</p>
+
+        </a>
+
+
+        <!-- INVENTARIO -->
+
+        <a href="{% url 'tienda:admin_libros' %}?estado=agotado"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-boxes-stacked"></i>
+
+            <h3>Inventario</h3>
+
+            <p>Consulta las existencias.</p>
+
+        </a>
+
+
+        <!-- VER TIENDA -->
+
+        <a href="{% url 'tienda:inicio' %}"
+           class="acceso-panel">
+
+            <i class="fa-solid fa-store"></i>
+
+            <h3>Ver tienda</h3>
+
+            <p>Visita Librería Letra Viva.</p>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     DATOS DE DJANGO PARA JAVASCRIPT
+========================================== -->
+
+{{ meses_grafica|json_script:"meses-grafica" }}
+
+{{ ventas_grafica|json_script:"ventas-grafica" }}
+
+{{ entregas_grafica|json_script:"entregas-grafica" }}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{{ block.super }}
+
+
+<!-- =========================================
+     BIBLIOTECA CHART.JS
+========================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+
+<!-- =========================================
+     GRÁFICA DE COMPRAS Y ENTREGAS
+========================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById(
+        "graficaVentas"
+    );
+
+    const aviso = document.getElementById(
+        "avisoGrafica"
+    );
+
+
+    // VALIDAR QUE EXISTA EL CANVAS
+
+    if (!canvas) {
+
+        return;
+
+    }
+
+
+    // VALIDAR CHART.JS
+
+    if (typeof Chart === "undefined") {
+
+        canvas.parentElement.hidden = true;
+
+        aviso.hidden = false;
+
+        return;
+
+    }
+
+
+    try {
+
+
+        // ======================================
+        // RECUPERAR DATOS DESDE DJANGO
+        // ======================================
+
+        const meses = JSON.parse(
+
+            document.getElementById(
+                "meses-grafica"
+            ).textContent
+
+        );
+
+        const ventas = JSON.parse(
+
+            document.getElementById(
+                "ventas-grafica"
+            ).textContent
+
+        );
+
+        const entregas = JSON.parse(
+
+            document.getElementById(
+                "entregas-grafica"
+            ).textContent
+
+        );
+
+
+        // VALIDAR LOS DATOS
+
+        if (
+
+            !Array.isArray(meses) ||
+
+            !Array.isArray(ventas) ||
+
+            !Array.isArray(entregas) ||
+
+            meses.length !== ventas.length ||
+
+            meses.length !== entregas.length
+
+        ) {
+
+            throw new Error(
+                "Los datos de la gráfica no son válidos."
+            );
+
+        }
+
+
+        // ======================================
+        // FORMATO DE MONEDA MEXICANA
+        // ======================================
+
+        const moneda = new Intl.NumberFormat(
+
+            "es-MX",
+
+            {
+
+                style: "currency",
+
+                currency: "MXN",
+
+                minimumFractionDigits: 2
+
+            }
+
+        );
+
+
+        // ======================================
+        // CREAR GRÁFICA
+        // ======================================
+
+        new Chart(canvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: meses,
+
+                datasets: [
+
+
+                    // COMPRAS REGISTRADAS
+
+                    {
+
+                        label: "Compras registradas",
+
+                        data: ventas,
+
+                        backgroundColor: "#65172c",
+
+                        borderColor: "#48101f",
+
+                        borderWidth: 1,
+
+                        borderRadius: 7,
+
+                        maxBarThickness: 45
+
+                    },
+
+
+                    // PEDIDOS ENTREGADOS
+
+                    {
+
+                        label: "Pedidos entregados",
+
+                        data: entregas,
+
+                        backgroundColor: "#c5a065",
+
+                        borderColor: "#b18b4c",
+
+                        borderWidth: 1,
+
+                        borderRadius: 7,
+
+                        maxBarThickness: 45
+
+                    }
+
+                ]
+
+            },
+
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+
+                    mode: "index",
+
+                    intersect: false
+
+                },
+
+
+                plugins: {
+
+
+                    // LEYENDA
+
+                    legend: {
+
+                        display: true,
+
+                        position: "bottom",
+
+                        labels: {
+
+                            usePointStyle: true,
+
+                            padding: 20,
+
+                            font: {
+
+                                size: 12
+
+                            }
+
+                        }
+
+                    },
+
+
+                    // INFORMACIÓN AL PASAR EL CURSOR
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return (
+
+                                    context.dataset.label
+
+                                    + ": "
+
+                                    + moneda.format(
+                                        context.parsed.y
+                                    )
+
+                                );
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+
+                // EJES DE LA GRÁFICA
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        suggestedMax: 100,
+
+                        ticks: {
+
+                            callback: function(value) {
+
+                                return moneda.format(value);
+
+                            }
+
+                        },
+
+                        grid: {
+
+                            color: "#eeeeee"
+
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+
+                            display: false
+
+                        },
+
+                        ticks: {
+
+                            maxRotation: 45,
+
+                            minRotation: 0
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        console.log(
+
+            "Dashboard de Letra Viva cargado correctamente."
+
+        );
+
+        console.log(
+
+            "Compras registradas:", ventas
+
+        );
+
+        console.log(
+
+            "Pedidos entregados:", entregas
+
+        );
+
+
+    } catch (error) {
+
+        console.error(
+
+            "Error al generar la gráfica:", error
+
+        );
+
+        canvas.parentElement.hidden = true;
+
+        aviso.hidden = false;
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

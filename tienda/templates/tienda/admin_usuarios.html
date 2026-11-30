@@ -1,0 +1,431 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Administración de usuarios</h1>
+
+        <p>
+            Consulta y administra las cuentas registradas
+            en Librería Letra Viva.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ESTADÍSTICAS DE USUARIOS -->
+
+<div class="panel-estadisticas">
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-users"></i>
+
+        <h2>{{ total_usuarios }}</h2>
+
+        <p>Usuarios registrados</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-user"></i>
+
+        <h2>{{ total_clientes }}</h2>
+
+        <p>Clientes</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-user-shield"></i>
+
+        <h2>{{ total_administradores }}</h2>
+
+        <p>Administradores</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-user-lock"></i>
+
+        <h2>{{ total_inactivos }}</h2>
+
+        <p>Cuentas inactivas</p>
+
+    </article>
+
+</div>
+
+
+<!-- BUSCADOR -->
+
+<div class="crud-filtros filtros-usuarios">
+
+    <form method="GET" class="form-filtros">
+
+        <input type="search"
+               name="q"
+               value="{{ busqueda }}"
+               placeholder="Buscar usuario, nombre o correo..."
+               aria-label="Buscar usuarios"
+               class="campo-formulario">
+
+        <select name="rol"
+                class="campo-formulario"
+                aria-label="Tipo de usuario">
+
+            <option value="">Todos los roles</option>
+
+            <option value="cliente"
+                {% if rol_seleccionado == 'cliente' %}selected{% endif %}>
+
+                Clientes
+
+            </option>
+
+            <option value="administrador"
+                {% if rol_seleccionado == 'administrador' %}selected{% endif %}>
+
+                Administradores
+
+            </option>
+
+        </select>
+
+        <select name="estado"
+                class="campo-formulario"
+                aria-label="Estado de la cuenta">
+
+            <option value="">Todos los estados</option>
+
+            <option value="activo"
+                {% if estado_seleccionado == 'activo' %}selected{% endif %}>
+
+                Activos
+
+            </option>
+
+            <option value="inactivo"
+                {% if estado_seleccionado == 'inactivo' %}selected{% endif %}>
+
+                Inactivos
+
+            </option>
+
+        </select>
+
+        <button type="submit"
+                class="boton-agregar">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Buscar
+
+        </button>
+
+        <a href="{% url 'tienda:admin_usuarios' %}"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+</div>
+
+
+<p class="total-resultados">
+
+    {{ total_resultados }} usuario(s) encontrado(s)
+
+</p>
+
+
+<!-- TABLA DE USUARIOS -->
+
+<div class="tabla-contenedor">
+
+    <table class="tabla-admin tabla-usuarios">
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Registro</th>
+                <th>Pedidos</th>
+                <th>Reseñas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for usuario in usuarios %}
+
+                <tr>
+
+                    <td>{{ usuario.pk }}</td>
+
+                    <td>
+
+                        <div class="usuario-tabla">
+
+                            <div class="usuario-avatar">
+
+                                {% if usuario.is_staff or usuario.is_superuser %}
+
+                                    <i class="fa-solid fa-user-shield"></i>
+
+                                {% else %}
+
+                                    <i class="fa-solid fa-user"></i>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div>
+
+                                <strong class="titulo-tabla">
+
+                                    {{ usuario.get_full_name|default:usuario.username }}
+
+                                </strong>
+
+                                <small class="autor-tabla">
+
+                                    @{{ usuario.username }}
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        {{ usuario.email|default:"Sin correo" }}
+
+                    </td>
+
+                    <td>
+
+                        {% if usuario.is_superuser %}
+
+                            <span class="rol-administrador">
+
+                                Superadministrador
+
+                            </span>
+
+                        {% elif usuario.is_staff %}
+
+                            <span class="rol-administrador">
+
+                                Administrador
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="rol-cliente">
+
+                                Cliente
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ usuario.date_joined|date:"d/m/Y" }}
+
+                    </td>
+
+                    <td>{{ usuario.total_pedidos }}</td>
+
+                    <td>{{ usuario.total_resenas }}</td>
+
+                    <td>
+
+                        {% if usuario.is_active %}
+
+                            <span class="estado-disponible">
+
+                                Activo
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-agotado">
+
+                                Inactivo
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'tienda:admin_usuario_detalle' usuario.pk %}"
+                               class="boton-editar"
+                               title="Consultar usuario"
+                               aria-label="Consultar usuario">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                            {% if not usuario.is_staff and not usuario.is_superuser and usuario.pk != user.pk %}
+
+                                <a href="{% url 'tienda:admin_usuario_editar' usuario.pk %}"
+                                   class="boton-editar"
+                                   title="Editar usuario"
+                                   aria-label="Editar usuario">
+
+                                    <i class="fa-solid fa-pen"></i>
+
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'tienda:admin_usuario_estado' usuario.pk %}"
+                                      onsubmit="return confirm('¿Confirmas el cambio de estado de esta cuenta?');">
+
+                                    {% csrf_token %}
+
+                                    {% if usuario.is_active %}
+
+                                        <button type="submit"
+                                                class="boton-eliminar"
+                                                title="Desactivar usuario"
+                                                aria-label="Desactivar usuario">
+
+                                            <i class="fa-solid fa-user-lock"></i>
+
+                                        </button>
+
+                                    {% else %}
+
+                                        <button type="submit"
+                                                class="boton-activar-usuario"
+                                                title="Activar usuario"
+                                                aria-label="Activar usuario">
+
+                                            <i class="fa-solid fa-user-check"></i>
+
+                                        </button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="usuario-protegido"
+                                      title="Cuenta protegida">
+
+                                    <i class="fa-solid fa-lock"></i>
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="9">
+
+                        <div class="tabla-vacia">
+
+                            <i class="fa-solid fa-users"></i>
+
+                            <h2>No hay usuarios encontrados</h2>
+
+                            <p>Intenta modificar los filtros de búsqueda.</p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- PAGINACIÓN -->
+
+{% if pagina.paginator.num_pages > 1 %}
+
+    <div class="paginacion-usuarios">
+
+        {% if pagina.has_previous %}
+
+            <a href="?pagina={{ pagina.previous_page_number }}&q={{ busqueda|urlencode }}&rol={{ rol_seleccionado|urlencode }}&estado={{ estado_seleccionado|urlencode }}"
+               class="boton-limpiar">
+
+                Anterior
+
+            </a>
+
+        {% endif %}
+
+        <span>
+
+            Página {{ pagina.number }}
+            de {{ pagina.paginator.num_pages }}
+
+        </span>
+
+        {% if pagina.has_next %}
+
+            <a href="?pagina={{ pagina.next_page_number }}&q={{ busqueda|urlencode }}&rol={{ rol_seleccionado|urlencode }}&estado={{ estado_seleccionado|urlencode }}"
+               class="boton-limpiar">
+
+                Siguiente
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

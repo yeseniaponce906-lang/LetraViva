@@ -1,0 +1,368 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Información del usuario</h1>
+
+        <p>Consulta la actividad de la cuenta.</p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_usuarios' %}"
+       class="boton-limpiar">
+
+        <i class="fa-solid fa-arrow-left"></i>
+        Regresar
+
+    </a>
+
+</div>
+
+
+<!-- PERFIL -->
+
+<div class="usuario-detalle-perfil">
+
+    <div class="usuario-avatar-grande">
+
+        <i class="fa-solid fa-user"></i>
+
+    </div>
+
+    <div>
+
+        <h2>
+
+            {{ usuario.get_full_name|default:usuario.username }}
+
+        </h2>
+
+        <p>@{{ usuario.username }}</p>
+
+        <p>{{ usuario.email|default:"Sin correo registrado" }}</p>
+
+        <p>
+
+            Registrado el
+            {{ usuario.date_joined|date:"d/m/Y" }}
+
+        </p>
+
+        <p>
+
+            Último acceso:
+            {{ usuario.last_login|date:"d/m/Y H:i"|default:"Sin acceso registrado" }}
+
+        </p>
+
+        {% if usuario.is_active %}
+
+            <span class="estado-disponible">Cuenta activa</span>
+
+        {% else %}
+
+            <span class="estado-agotado">Cuenta inactiva</span>
+
+        {% endif %}
+
+        {% if usuario.is_staff or usuario.is_superuser %}
+
+            <span class="rol-administrador">
+
+                Administrador
+
+            </span>
+
+        {% else %}
+
+            <span class="rol-cliente">
+
+                Cliente
+
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ESTADÍSTICAS -->
+
+<div class="panel-estadisticas">
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-box"></i>
+
+        <h2>{{ total_pedidos }}</h2>
+
+        <p>Pedidos registrados</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-star"></i>
+
+        <h2>{{ total_resenas }}</h2>
+
+        <p>Reseñas</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-heart"></i>
+
+        <h2>{{ total_favoritos }}</h2>
+
+        <p>Libros favoritos</p>
+
+    </article>
+
+    <article class="estadistica">
+
+        <i class="fa-solid fa-wallet"></i>
+
+        <h2>${{ importe_entregado|floatformat:2 }}</h2>
+
+        <p>Importe de pedidos entregados</p>
+
+    </article>
+
+</div>
+
+
+<!-- HISTORIAL DE PEDIDOS -->
+
+<section class="dashboard-seccion">
+
+    <h2>
+
+        <i class="fa-solid fa-cart-shopping"></i>
+        Historial de pedidos
+
+    </h2>
+
+    <div class="tabla-contenedor">
+
+        <table class="tabla-admin">
+
+            <thead>
+
+                <tr>
+
+                    <th>Número de pedido</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Detalle</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for pedido in pedidos %}
+
+                    <tr>
+
+                        <td>{{ pedido.numero_pedido }}</td>
+
+                        <td>
+
+                            {{ pedido.fecha_creacion|date:"d/m/Y" }}
+
+                        </td>
+
+                        <td>{{ pedido.cantidad_productos }}</td>
+
+                        <td>${{ pedido.total|floatformat:2 }}</td>
+
+                        <td>
+
+                            <span class="estado-pedido estado-{{ pedido.estado }}">
+
+                                {{ pedido.get_estado_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'tienda:detalle_pedido' pedido.pk %}"
+                               class="boton-editar"
+                               aria-label="Consultar pedido">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="dashboard-vacio">
+
+                            Este usuario todavía no tiene pedidos.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- RESEÑAS DEL USUARIO -->
+
+<section class="dashboard-seccion">
+
+    <h2>
+
+        <i class="fa-solid fa-star"></i>
+        Reseñas publicadas
+
+    </h2>
+
+    <div class="tabla-contenedor">
+
+        <table class="tabla-admin">
+
+            <thead>
+
+                <tr>
+
+                    <th>Libro</th>
+                    <th>Calificación</th>
+                    <th>Comentario</th>
+                    <th>Estado</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for resena in resenas %}
+
+                    <tr>
+
+                        <td>{{ resena.libro.titulo }}</td>
+
+                        <td>{{ resena.calificacion }}/5</td>
+
+                        <td>{{ resena.comentario|truncatechars:100 }}</td>
+
+                        <td>
+
+                            {% if resena.visible %}
+
+                                <span class="estado-disponible">Visible</span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">Oculta</span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="4" class="dashboard-vacio">
+
+                            Este usuario todavía no tiene reseñas.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- FAVORITOS DEL USUARIO -->
+
+<section class="dashboard-seccion">
+
+    <h2>
+
+        <i class="fa-solid fa-heart"></i>
+        Libros favoritos
+
+    </h2>
+
+    <div class="favoritos-usuario-admin">
+
+        {% for favorito in favoritos_usuario %}
+
+            <div class="favorito-usuario-item">
+
+                {% if favorito.libro.imagen %}
+
+                    <img src="{{ favorito.libro.imagen.url }}"
+                         alt="{{ favorito.libro.titulo }}">
+
+                {% else %}
+
+                    <i class="fa-solid fa-book"></i>
+
+                {% endif %}
+
+                <div>
+
+                    <strong>{{ favorito.libro.titulo }}</strong>
+
+                    <p>{{ favorito.libro.autor }}</p>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="dashboard-vacio">
+
+                Este usuario todavía no tiene favoritos.
+
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

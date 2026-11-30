@@ -1,0 +1,182 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Administración | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="panel-contenedor">
+
+    <aside class="panel-lateral">
+
+        <div class="panel-logo">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            <h2>Letra Viva</h2>
+
+            <small>ADMINISTRACIÓN</small>
+
+        </div>
+
+        <!-- DASHBOARD -->
+
+        <a href="{% url 'tienda:panel_admin' %}"
+           class="{% if seccion_activa == 'dashboard' %}panel-activo{% endif %}">
+
+            <i class="fa-solid fa-chart-line"></i>
+            Dashboard
+
+        </a>
+
+        <!-- LIBROS -->
+
+        <a href="{% url 'tienda:admin_libros' %}"
+           class="{% if seccion_activa == 'libros' %}panel-activo{% endif %}">
+
+            <i class="fa-solid fa-book"></i>
+            Libros
+
+        </a>
+
+        <!-- CATEGORÍAS -->
+
+        {% url 'tienda:admin_categorias' as url_categorias %}
+
+        {% if url_categorias %}
+
+            <a href="{{ url_categorias }}"
+               class="{% if seccion_activa == 'categorias' %}panel-activo{% endif %}">
+
+                <i class="fa-solid fa-layer-group"></i>
+                Categorías
+
+            </a>
+
+        {% else %}
+
+            <span>
+                <i class="fa-solid fa-layer-group"></i>
+                Categorías
+            </span>
+
+        {% endif %}
+
+        <!-- INVENTARIO -->
+
+        <a href="{% url 'tienda:admin_libros' %}">
+
+            <i class="fa-solid fa-boxes-stacked"></i>
+            Inventario
+
+        </a>
+
+        <!-- PEDIDOS -->
+
+        {% url 'tienda:admin_pedidos' as url_pedidos %}
+
+        {% if url_pedidos %}
+
+            <a href="{{ url_pedidos }}"
+               class="{% if seccion_activa == 'pedidos' %}panel-activo{% endif %}">
+
+                <i class="fa-solid fa-cart-shopping"></i>
+                Pedidos
+
+            </a>
+
+        {% else %}
+
+            <span>
+                <i class="fa-solid fa-cart-shopping"></i>
+                Pedidos
+            </span>
+
+        {% endif %}
+
+        <!-- USUARIOS -->
+
+        {% url 'tienda:admin_usuarios' as url_usuarios %}
+
+        {% if url_usuarios %}
+
+            <a href="{{ url_usuarios }}"
+               class="{% if seccion_activa == 'usuarios' %}panel-activo{% endif %}">
+
+                <i class="fa-solid fa-users"></i>
+                Usuarios
+
+            </a>
+
+        {% else %}
+
+            <span>
+                <i class="fa-solid fa-users"></i>
+                Usuarios
+            </span>
+
+        {% endif %}
+
+        <!-- RESEÑAS -->
+
+        {% url 'tienda:admin_resenas' as url_resenas_admin %}
+
+        {% if url_resenas_admin %}
+
+            <a href="{{ url_resenas_admin }}"
+               class="{% if seccion_activa == 'resenas' %}panel-activo{% endif %}">
+
+                <i class="fa-solid fa-star"></i>
+                Reseñas
+
+            </a>
+
+        {% else %}
+
+            <span>
+                <i class="fa-solid fa-star"></i>
+                Reseñas
+            </span>
+
+        {% endif %}
+
+        <!-- VER TIENDA -->
+
+        <a href="{% url 'tienda:inicio' %}">
+
+            <i class="fa-solid fa-store"></i>
+            Ver tienda
+
+        </a>
+
+        <!-- CERRAR SESIÓN -->
+
+        <form method="POST"
+              action="{% url 'tienda:logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Cerrar sesión
+
+            </button>
+
+        </form>
+
+    </aside>
+
+    <!-- CONTENIDO DEL ADMINISTRADOR -->
+
+    <section class="panel-principal">
+
+        {% block panel_contenido %}
+        {% endblock %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,671 @@
+{% extends 'tienda/base.html' %}
+
+{% load static %}
+
+{% block title %}
+Librería Letra Viva | Inicio
+{% endblock %}
+
+{% block contenido %}
+
+<!-- =========================================
+     BANNER PRINCIPAL DEFINITIVO
+========================================== -->
+
+<section class="banner-principal banner-definitivo"
+         style="--imagen-banner: url('{% static 'tienda/img/banner.jpg' %}');">
+
+    <div class="banner-contenido">
+
+        <span class="banner-etiqueta">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            TU LIBRERÍA EN LÍNEA
+
+        </span>
+
+        <h2>
+
+            Descubre un mundo de historias en
+
+        </h2>
+
+        <h1>Letra Viva</h1>
+
+        <div class="banner-separador">
+
+            <span></span>
+
+            <i class="fa-solid fa-star"></i>
+
+            <span></span>
+
+        </div>
+
+        <p class="banner-eslogan">
+
+            Tus libros, siempre contigo.
+
+        </p>
+
+        <p class="banner-descripcion">
+
+            Encuentra tu próxima gran historia.
+            Novelas, ciencia, desarrollo personal,
+            manga y mucho más.
+
+        </p>
+
+        <div class="banner-botones">
+
+            <a href="#catalogo"
+               class="boton-principal">
+
+                Explorar catálogo
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+            <a href="{% url 'tienda:inicio' %}#ofertas"
+               class="boton-banner-secundario">
+
+                <i class="fa-solid fa-tags"></i>
+
+                Ver ofertas
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     BENEFICIOS
+========================================== -->
+
+<section class="beneficios">
+
+    <div class="beneficio">
+
+        <i class="fa-solid fa-truck-fast"></i>
+
+        <div>
+
+            <strong>Envío rápido</strong>
+
+            <span>En libros seleccionados</span>
+
+        </div>
+
+    </div>
+
+    <div class="beneficio">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        <div>
+
+            <strong>Compra segura</strong>
+
+            <span>Protección de tus datos</span>
+
+        </div>
+
+    </div>
+
+    <div class="beneficio">
+
+        <i class="fa-regular fa-credit-card"></i>
+
+        <div>
+
+            <strong>Métodos de pago</strong>
+
+            <span>Compra de forma sencilla</span>
+
+        </div>
+
+    </div>
+
+    <div class="beneficio">
+
+        <i class="fa-solid fa-book-open"></i>
+
+        <div>
+
+            <strong>Gran catálogo</strong>
+
+            <span>Libros para todos los gustos</span>
+
+        </div>
+
+    </div>
+
+    <div class="beneficio">
+
+        <i class="fa-solid fa-award"></i>
+
+        <div>
+
+            <strong>Libros importados</strong>
+
+            <span>Ediciones internacionales</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     CATÁLOGO PRINCIPAL
+========================================== -->
+
+<div class="tienda-contenedor" id="catalogo">
+
+    <!-- PANEL LATERAL -->
+
+    <aside class="catalogo-lateral">
+
+        <!-- CATEGORÍAS -->
+
+        <div class="caja-lateral">
+
+            <h2>
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Categorías
+
+            </h2>
+
+            <div class="lista-categorias">
+
+                <a href="{% url 'tienda:inicio' %}#catalogo"
+                   class="{% if not categoria_seleccionada %}categoria-activa{% endif %}">
+
+                    <i class="fa-solid fa-border-all"></i>
+
+                    <span>Todos los libros</span>
+
+                    <i class="fa-solid fa-chevron-right"></i>
+
+                </a>
+
+                {% for categoria in categorias %}
+
+                    <a href="{% url 'tienda:inicio' %}?categoria={{ categoria.slug|urlencode }}#catalogo"
+                       class="{% if categoria_seleccionada == categoria.slug %}categoria-activa{% endif %}">
+
+                        <i class="{{ categoria.icono|default:'fa-solid fa-book' }}"></i>
+
+                        <span>{{ categoria.nombre }}</span>
+
+                        <i class="fa-solid fa-chevron-right"></i>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- FILTROS -->
+
+        <div class="caja-lateral">
+
+            <h2>
+
+                <i class="fa-solid fa-filter"></i>
+
+                Filtros
+
+            </h2>
+
+            <form method="GET"
+                  action="{% url 'tienda:inicio' %}#catalogo"
+                  class="formulario-catalogo">
+
+                {% if busqueda %}
+
+                    <input type="hidden"
+                           name="q"
+                           value="{{ busqueda }}">
+
+                {% endif %}
+
+                <!-- CATEGORÍA -->
+
+                <div class="grupo-filtro">
+
+                    <h3>Categoría</h3>
+
+                    <select name="categoria"
+                            aria-label="Categoría">
+
+                        <option value="">
+
+                            Todas las categorías
+
+                        </option>
+
+                        {% for categoria in categorias %}
+
+                            <option value="{{ categoria.slug }}"
+                                {% if categoria_seleccionada == categoria.slug %}
+                                    selected
+                                {% endif %}>
+
+                                {{ categoria.nombre }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <!-- CONDICIÓN -->
+
+                <div class="grupo-filtro">
+
+                    <h3>Condición</h3>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="condicion"
+                               value="nuevo"
+                               {% if 'nuevo' in condiciones_seleccionadas %}checked{% endif %}>
+
+                        Nuevo
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="condicion"
+                               value="seminuevo"
+                               {% if 'seminuevo' in condiciones_seleccionadas %}checked{% endif %}>
+
+                        Seminuevo
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="condicion"
+                               value="usado"
+                               {% if 'usado' in condiciones_seleccionadas %}checked{% endif %}>
+
+                        Usado
+
+                    </label>
+
+                </div>
+
+                <!-- FORMATO -->
+
+                <div class="grupo-filtro">
+
+                    <h3>Formato</h3>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="formato"
+                               value="pasta_blanda"
+                               {% if 'pasta_blanda' in formatos_seleccionados %}checked{% endif %}>
+
+                        Pasta blanda
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="formato"
+                               value="pasta_dura"
+                               {% if 'pasta_dura' in formatos_seleccionados %}checked{% endif %}>
+
+                        Pasta dura
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox"
+                               name="formato"
+                               value="digital"
+                               {% if 'digital' in formatos_seleccionados %}checked{% endif %}>
+
+                        Digital (eBook)
+
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        class="boton-aplicar-filtros">
+
+                    <i class="fa-solid fa-sliders"></i>
+
+                    Aplicar filtros
+
+                </button>
+
+                <a href="{% url 'tienda:inicio' %}#catalogo"
+                   class="limpiar-filtros">
+
+                    Limpiar filtros
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================================
+         CONTENIDO DEL CATÁLOGO
+    ========================================== -->
+
+    <div class="catalogo-contenido">
+
+        {% if hay_filtros %}
+
+            <!-- RESULTADOS DE BÚSQUEDA -->
+
+            <section class="seccion-libros">
+
+                <h2>
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    Resultados del catálogo
+
+                </h2>
+
+                <p class="total-resultados">
+
+                    {{ total_libros }} libro(s) encontrado(s)
+
+                    {% if busqueda %}
+
+                        para "{{ busqueda }}"
+
+                    {% endif %}
+
+                </p>
+
+                <div class="grid-libros">
+
+                    {% for libro in libros %}
+
+                        {% include 'tienda/tarjeta_libro.html' %}
+
+                    {% empty %}
+
+                        <p class="mensaje-catalogo">
+
+                            No encontramos libros que coincidan
+                            con tu búsqueda.
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <!-- MÁS VENDIDOS -->
+
+            <section class="seccion-libros"
+                     id="mas-vendidos">
+
+                <h2>
+
+                    <i class="fa-regular fa-star"></i>
+
+                    {% if mas_vendidos %}
+
+                        Más vendidos
+
+                    {% else %}
+
+                        Libros destacados
+
+                    {% endif %}
+
+                </h2>
+
+                <div class="grid-libros">
+
+                    {% for libro in mas_vendidos %}
+
+                        {% include 'tienda/tarjeta_libro.html' %}
+
+                    {% empty %}
+
+                        {% for libro in destacados %}
+
+                            {% include 'tienda/tarjeta_libro.html' %}
+
+                        {% empty %}
+
+                            <p class="mensaje-catalogo">
+
+                                Próximamente tendremos
+                                libros destacados.
+
+                            </p>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- ENVÍO RÁPIDO E IMPORTADOS -->
+
+            <div class="secciones-dobles">
+
+                <section class="seccion-libros"
+                         id="envio-rapido">
+
+                    <h2>
+
+                        <i class="fa-solid fa-bolt"></i>
+
+                        Envío rápido
+
+                    </h2>
+
+                    <div class="grid-libros">
+
+                        {% for libro in envio_rapido %}
+
+                            {% include 'tienda/tarjeta_libro.html' %}
+
+                        {% empty %}
+
+                            <p class="mensaje-catalogo">
+
+                                Próximamente más títulos.
+
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+                <section class="seccion-libros"
+                         id="importados">
+
+                    <h2>
+
+                        <i class="fa-solid fa-plane"></i>
+
+                        Libros importados
+
+                    </h2>
+
+                    <div class="grid-libros">
+
+                        {% for libro in importados %}
+
+                            {% include 'tienda/tarjeta_libro.html' %}
+
+                        {% empty %}
+
+                            <p class="mensaje-catalogo">
+
+                                Próximamente ediciones
+                                internacionales.
+
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- NOVEDADES -->
+
+            <section class="seccion-libros"
+                     id="novedades">
+
+                <h2>
+
+                    <i class="fa-solid fa-book"></i>
+
+                    Novedades
+
+                </h2>
+
+                <div class="grid-libros">
+
+                    {% for libro in novedades %}
+
+                        {% include 'tienda/tarjeta_libro.html' %}
+
+                    {% empty %}
+
+                        <p class="mensaje-catalogo">
+
+                            Próximamente nuevos títulos.
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- OFERTAS -->
+
+            <section class="seccion-libros"
+                     id="ofertas">
+
+                <h2>
+
+                    <i class="fa-solid fa-tags"></i>
+
+                    Ofertas especiales
+
+                </h2>
+
+                <div class="grid-libros">
+
+                    {% for libro in ofertas %}
+
+                        {% include 'tienda/tarjeta_libro.html' %}
+
+                    {% empty %}
+
+                        <p class="mensaje-catalogo">
+
+                            Próximamente nuevas promociones.
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- TODOS LOS LIBROS -->
+
+            <section class="seccion-libros"
+                     id="todos-los-libros">
+
+                <h2>
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    Todos nuestros libros
+
+                </h2>
+
+                <p class="total-resultados">
+
+                    {{ total_libros }} libro(s) en nuestro catálogo
+
+                </p>
+
+                <div class="grid-libros">
+
+                    {% for libro in libros %}
+
+                        {% include 'tienda/tarjeta_libro.html' %}
+
+                    {% empty %}
+
+                        <p class="mensaje-catalogo">
+
+                            Todavía no hay libros registrados.
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

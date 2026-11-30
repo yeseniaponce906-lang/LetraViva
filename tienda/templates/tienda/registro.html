@@ -1,0 +1,111 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Crear cuenta | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<section class="zona-autenticacion">
+
+    <div class="auth-contenedor">
+
+        <div class="auth-presentacion">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            <h2>Comienza una nueva historia</h2>
+
+            <p>
+                Forma parte de nuestra comunidad de lectores
+                y descubre tu próximo libro favorito.
+            </p>
+
+            <div class="auth-beneficios">
+
+                <p>
+                    <i class="fa-solid fa-check"></i>
+                    Guarda tus libros favoritos
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-check"></i>
+                    Comparte tus reseñas
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-check"></i>
+                    Consulta tus pedidos
+                </p>
+
+                <p>
+                    <i class="fa-solid fa-check"></i>
+                    Descubre novedades y ofertas
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="auth-formulario">
+
+            <h1>Crear una cuenta</h1>
+
+            <p class="auth-subtitulo">
+                Bienvenido a Librería Letra Viva.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="error-formulario">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for campo in form %}
+
+                    <div class="grupo-formulario">
+
+                        <label for="{{ campo.id_for_label }}">
+                            {{ campo.label }}
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.errors %}
+                            <div class="error-formulario">
+                                {{ campo.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="boton-auth">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Crear mi cuenta
+                </button>
+
+            </form>
+
+            <p class="auth-enlace">
+
+                ¿Ya tienes una cuenta?
+
+                <a href="{% url 'tienda:login' %}">
+                    Iniciar sesión
+                </a>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="eliminar-contenedor">
+
+    <div class="eliminar-tarjeta">
+
+        <div class="eliminar-icono">
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+        </div>
+
+        <h1>Eliminar categoría</h1>
+
+        <p>
+            Estás a punto de eliminar una categoría
+            de Librería Letra Viva.
+        </p>
+
+
+        <div class="libro-eliminar-info">
+
+            <i class="{{ categoria.icono }}"></i>
+
+            <div>
+
+                <h2>{{ categoria.nombre }}</h2>
+
+                <p>{{ categoria.descripcion }}</p>
+
+                <strong>
+
+                    {{ total_libros }} libro(s) registrado(s)
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        {% if total_libros > 0 %}
+
+            <p class="advertencia-eliminar">
+
+                No puedes eliminar esta categoría porque
+                contiene libros registrados.
+
+                Puedes editarla y desactivarla, o cambiar
+                los libros a otra categoría.
+
+            </p>
+
+            <div class="form-acciones">
+
+                <a href="{% url 'tienda:admin_categorias' %}"
+                   class="boton-limpiar">
+
+                    Regresar
+
+                </a>
+
+                <a href="{% url 'tienda:admin_categoria_editar' categoria.pk %}"
+                   class="boton-agregar">
+
+                    Editar categoría
+
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <p class="advertencia-eliminar">
+
+                Esta acción no se puede deshacer.
+
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="form-acciones">
+
+                    <a href="{% url 'tienda:admin_categorias' %}"
+                       class="boton-limpiar">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="submit"
+                            class="boton-confirmar-eliminar">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                        Sí, eliminar categoría
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

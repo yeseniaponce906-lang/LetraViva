@@ -1,0 +1,240 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Administración de reseñas</h1>
+
+        <p>
+
+            Consulta y modera las opiniones
+            de nuestros clientes.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="crud-filtros">
+
+    <form method="GET"
+          class="form-filtros form-filtros-categorias">
+
+        <input type="search"
+               name="q"
+               value="{{ busqueda }}"
+               class="campo-formulario"
+               placeholder="Buscar libro, usuario u opinión..."
+               aria-label="Buscar reseñas">
+
+        <select name="estado"
+                class="campo-formulario"
+                aria-label="Estado">
+
+            <option value="">Todos los estados</option>
+
+            <option value="visible"
+                {% if estado_seleccionado == 'visible' %}selected{% endif %}>
+
+                Visibles
+
+            </option>
+
+            <option value="oculta"
+                {% if estado_seleccionado == 'oculta' %}selected{% endif %}>
+
+                Ocultas
+
+            </option>
+
+        </select>
+
+        <button type="submit"
+                class="boton-agregar">
+
+            Buscar
+
+        </button>
+
+        <a href="{% url 'tienda:admin_resenas' %}"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+</div>
+
+
+<p class="total-resultados">
+
+    {{ total_resenas }} reseña(s) registrada(s)
+
+</p>
+
+
+<div class="tabla-contenedor">
+
+    <table class="tabla-admin">
+
+        <thead>
+
+            <tr>
+
+                <th>Libro</th>
+
+                <th>Usuario</th>
+
+                <th>Calificación</th>
+
+                <th>Comentario</th>
+
+                <th>Fecha</th>
+
+                <th>Estado</th>
+
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for resena in resenas %}
+
+                <tr>
+
+                    <td>{{ resena.libro.titulo }}</td>
+
+                    <td>{{ resena.usuario.username }}</td>
+
+                    <td>
+
+                        <span class="estrellas-resena">
+
+                            <i class="fa-solid fa-star"></i>
+
+                            {{ resena.calificacion }}/5
+
+                        </span>
+
+                    </td>
+
+                    <td class="comentario-admin">
+
+                        {{ resena.comentario }}
+
+                    </td>
+
+                    <td>
+
+                        {{ resena.fecha_creacion|date:"d/m/Y" }}
+
+                    </td>
+
+                    <td>
+
+                        {% if resena.visible %}
+
+                            <span class="estado-disponible">
+
+                                Visible
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+
+                                Oculta
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <form method="POST"
+                                  action="{% url 'tienda:admin_resena_visibilidad' resena.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="boton-editar"
+                                        title="{% if resena.visible %}Ocultar reseña{% else %}Mostrar reseña{% endif %}">
+
+                                    {% if resena.visible %}
+
+                                        <i class="fa-solid fa-eye-slash"></i>
+
+                                    {% else %}
+
+                                        <i class="fa-solid fa-eye"></i>
+
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+
+                            <a href="{% url 'tienda:admin_resena_eliminar' resena.pk %}"
+                               class="boton-eliminar"
+                               title="Eliminar reseña">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7">
+
+                        <div class="tabla-vacia">
+
+                            <i class="fa-regular fa-comments"></i>
+
+                            <h2>No hay reseñas para mostrar</h2>
+
+                            <p>
+
+                                Las opiniones de los clientes
+                                aparecerán aquí.
+
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

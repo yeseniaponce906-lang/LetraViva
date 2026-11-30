@@ -1,0 +1,260 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>{{ titulo_pagina }}</h1>
+
+        <p>
+            Completa la información del libro.
+        </p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_libros' %}"
+       class="boton-limpiar">
+
+        <i class="fa-solid fa-arrow-left"></i>
+        Regresar
+
+    </a>
+
+</div>
+
+
+<div class="crud-formulario">
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+
+            <div class="error-formulario">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+        {% endif %}
+
+
+        <h2 class="form-titulo">
+
+            <i class="fa-solid fa-book"></i>
+
+            Información del libro
+
+        </h2>
+
+
+        <div class="form-grid">
+
+            {% for campo in form %}
+
+                {% if campo.field.widget.input_type != 'checkbox' and campo.name != 'imagen' %}
+
+                    <div class="grupo-formulario {% if campo.name == 'descripcion' %}campo-completo{% endif %}">
+
+                        <label for="{{ campo.id_for_label }}">
+
+                            {{ campo.label }}
+
+                            {% if campo.field.required %}
+                                *
+                            {% endif %}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.errors %}
+
+                            <div class="error-formulario">
+
+                                {{ campo.errors }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- PORTADA -->
+
+        <h2 class="form-titulo">
+
+            <i class="fa-solid fa-image"></i>
+
+            Portada del libro
+
+        </h2>
+
+
+        <div class="zona-imagen">
+
+            {% if libro.imagen %}
+
+                <img src="{{ libro.imagen.url }}"
+                     alt="Portada actual"
+                     id="vista-previa"
+                     class="vista-previa">
+
+            {% else %}
+
+                <img id="vista-previa"
+                     alt="Vista previa de la portada"
+                     class="vista-previa"
+                     hidden>
+
+            {% endif %}
+
+
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+
+            <p>Selecciona la imagen de la portada.</p>
+
+            {{ form.imagen }}
+
+            <small>
+                Formatos JPG, PNG y WEBP. Máximo 5 MB.
+            </small>
+
+            {% if form.imagen.errors %}
+
+                <div class="error-formulario">
+
+                    {{ form.imagen.errors }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- CLASIFICACIÓN -->
+
+        <h2 class="form-titulo">
+
+            <i class="fa-solid fa-tags"></i>
+
+            Clasificación comercial
+
+        </h2>
+
+
+        <div class="opciones-comerciales">
+
+            {% for campo in form %}
+
+                {% if campo.field.widget.input_type == 'checkbox' %}
+
+                    <label class="opcion-comercial">
+
+                        {{ campo }}
+
+                        <span>{{ campo.label }}</span>
+
+                        {% if campo.errors %}
+
+                            <div class="error-formulario">
+
+                                {{ campo.errors }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </label>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- BOTONES -->
+
+        <div class="form-acciones">
+
+            <a href="{% url 'tienda:admin_libros' %}"
+               class="boton-limpiar">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="boton-agregar">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                {{ texto_boton }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const input = document.getElementById("id_imagen");
+
+        const vista = document.getElementById("vista-previa");
+
+        let urlTemporal = null;
+
+        if (input && vista) {
+
+            input.addEventListener("change", function () {
+
+                const archivo = input.files[0];
+
+                if (archivo && archivo.type.startsWith("image/")) {
+
+                    if (urlTemporal) {
+
+                        URL.revokeObjectURL(urlTemporal);
+
+                    }
+
+                    urlTemporal = URL.createObjectURL(archivo);
+
+                    vista.src = urlTemporal;
+
+                    vista.hidden = false;
+
+                }
+
+            });
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+{{ titulo_pagina }} | Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="pagina-resena">
+
+    <div class="formulario-resena">
+
+        <h1>{{ titulo_pagina }}</h1>
+
+        <p>Comparte tu experiencia con otros lectores.</p>
+
+
+        <div class="libro-resena-info">
+
+            {% if libro.imagen %}
+
+                <img src="{{ libro.imagen.url }}"
+                     alt="{{ libro.titulo }}">
+
+            {% endif %}
+
+            <div>
+
+                <h2>{{ libro.titulo }}</h2>
+
+                <p>{{ libro.autor }}</p>
+
+            </div>
+
+        </div>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h3>Calificación</h3>
+
+
+            <div class="selector-estrellas"
+                 id="selector-estrellas">
+
+                {% for radio in form.calificacion %}
+
+                    <label class="opcion-estrella">
+
+                        {{ radio.tag }}
+
+                        <i class="fa-solid fa-star"></i>
+
+                        <span>{{ forloop.counter }}</span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="texto-calificacion">
+
+                Selecciona una calificación
+
+            </p>
+
+            <div class="error-formulario">
+
+                {{ form.calificacion.errors }}
+
+            </div>
+
+
+            <div class="grupo-formulario">
+
+                <label for="{{ form.comentario.id_for_label }}">
+
+                    Tu opinión sobre el libro
+
+                </label>
+
+                {{ form.comentario }}
+
+                <small id="contador-comentario">
+
+                    0 / 1500 caracteres
+
+                </small>
+
+                <div class="error-formulario">
+
+                    {{ form.comentario.errors }}
+
+                </div>
+
+            </div>
+
+
+            <div class="form-acciones">
+
+                <a href="{% url 'tienda:resenas' %}"
+                   class="boton-limpiar">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="boton-agregar">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+
+                    {{ texto_boton }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const opciones = document.querySelectorAll(
+        ".opcion-estrella"
+    );
+
+    const textos = [
+        "Selecciona una calificación",
+        "Muy malo",
+        "Regular",
+        "Bueno",
+        "Muy bueno",
+        "Excelente"
+    ];
+
+    const texto = document.getElementById(
+        "texto-calificacion"
+    );
+
+    const comentario = document.getElementById(
+        "id_comentario"
+    );
+
+    const contador = document.getElementById(
+        "contador-comentario"
+    );
+
+
+    function actualizarEstrellas() {
+
+        const seleccionada = document.querySelector(
+            'input[name="calificacion"]:checked'
+        );
+
+        const valor = seleccionada
+            ? Number(seleccionada.value)
+            : 0;
+
+        opciones.forEach(function (opcion, indice) {
+
+            opcion.classList.toggle(
+                "estrella-activa",
+                indice < valor
+            );
+
+        });
+
+        texto.textContent = textos[valor];
+
+    }
+
+
+    opciones.forEach(function (opcion) {
+
+        opcion.addEventListener(
+            "change",
+            actualizarEstrellas
+        );
+
+    });
+
+
+    function actualizarContador() {
+
+        contador.textContent =
+            comentario.value.length + " / 1500 caracteres";
+
+    }
+
+
+    comentario.addEventListener(
+        "input",
+        actualizarContador
+    );
+
+    actualizarEstrellas();
+
+    actualizarContador();
+
+});
+
+</script>
+
+{% endblock %}

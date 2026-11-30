@@ -1,0 +1,813 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Librería Letra Viva{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'tienda/css/estilos.css' %}?v=97">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'tienda/img/logo.svg' %}">
+
+    {% block extra_css %}
+    {% endblock %}
+
+</head>
+
+<body>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+
+    <header class="encabezado">
+
+        <div class="barra-superior">
+
+            <!-- LOGOTIPO -->
+
+            <a href="{% url 'tienda:inicio' %}"
+               class="logo logo-definitivo">
+
+                <img src="{% static 'tienda/img/logo.svg' %}"
+                     alt="Librería Letra Viva">
+
+            </a>
+
+            <!-- BUSCADOR -->
+
+            <form class="buscador"
+                  action="{% url 'tienda:inicio' %}#catalogo"
+                  method="GET">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="search"
+                       name="q"
+                       aria-label="Buscar libros"
+                       placeholder="Buscar libros, autores o categorías..."
+                       value="{{ request.GET.q|default:'' }}">
+
+                <button type="submit">
+                    Buscar
+                </button>
+
+            </form>
+
+            <!-- ACCIONES DEL ENCABEZADO -->
+
+            <div class="acciones-superiores">
+
+                <div class="servicio">
+
+                    <i class="fa-solid fa-truck"></i>
+
+                    <span>Envío a<br>todo México</span>
+
+                </div>
+
+                <a href="{% url 'tienda:nosotros' %}#contacto"
+                   class="servicio">
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    <span>Atención<br>al cliente</span>
+
+                </a>
+
+                <!-- SISTEMA DE USUARIOS -->
+
+                {% if user.is_authenticated %}
+
+                    {% if user.is_staff %}
+
+                        <a href="{% url 'tienda:panel_admin' %}"
+                           class="cuenta-usuario">
+
+                            <i class="fa-solid fa-user-shield"></i>
+
+                            <span>Administrador</span>
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'tienda:perfil' %}"
+                           class="cuenta-usuario">
+
+                            <i class="fa-solid fa-circle-user"></i>
+
+                            <span>
+                                {{ user.first_name|default:user.username }}
+                            </span>
+
+                        </a>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'tienda:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="boton-cerrar-header">
+
+                            <i class="fa-solid fa-right-from-bracket"></i>
+
+                            Salir
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'tienda:login' %}"
+                       class="acceso">
+
+                        <i class="fa-regular fa-user"></i>
+
+                        <span>Iniciar sesión</span>
+
+                    </a>
+
+                    <a href="{% url 'tienda:registro' %}"
+                       class="boton-registro">
+
+                        Registrarse
+
+                    </a>
+
+                {% endif %}
+
+                <!-- FAVORITOS -->
+
+                {% if user.is_authenticated and not user.is_staff %}
+
+                    {% url 'tienda:favoritos' as url_favoritos %}
+
+                    {% if url_favoritos %}
+
+                        <a href="{{ url_favoritos }}"
+                           class="favoritos-header"
+                           title="Mis favoritos"
+                           aria-label="Mis favoritos">
+
+                            <i class="fa-regular fa-heart"></i>
+
+                            <span class="contador-favoritos">
+
+                                {{ cantidad_favoritos|default:0 }}
+
+                            </span>
+
+                        </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+                <!-- CARRITO -->
+
+                {% if not user.is_staff %}
+
+                    {% url 'tienda:carrito' as url_carrito %}
+
+                    <a href="{{ url_carrito|default:'#' }}"
+                       class="carrito-icono"
+                       title="Mi carrito"
+                       aria-label="Carrito de compras">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        <span class="contador-carrito"
+                              id="contador-carrito">
+
+                            {{ cantidad_carrito|default:0 }}
+
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- MENÚ DE NAVEGACIÓN -->
+
+        <nav class="navegacion"
+             aria-label="Menú principal">
+
+            <button class="menu-movil"
+                    id="menu-movil"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="menu-principal">
+
+                <i class="fa-solid fa-bars"></i>
+
+                Menú
+
+            </button>
+
+            <ul class="menu-principal" id="menu-principal">
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Inicio
+
+                    </a>
+
+                </li>
+
+                <!-- LIBROS -->
+
+                <li class="desplegable">
+
+                    <button type="button" class="menu-enlace">
+
+                        Libros
+
+                        <i class="fa-solid fa-chevron-down"></i>
+
+                    </button>
+
+                    <ul class="submenu">
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#todos-los-libros">
+
+                                <i class="fa-solid fa-book-open"></i>
+
+                                Todos los libros
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#novedades">
+
+                                <i class="fa-solid fa-book"></i>
+
+                                Novedades
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#mas-vendidos">
+
+                                <i class="fa-solid fa-star"></i>
+
+                                Más vendidos
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#importados">
+
+                                <i class="fa-solid fa-plane"></i>
+
+                                Importados
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#envio-rapido">
+
+                                <i class="fa-solid fa-bolt"></i>
+
+                                Envío rápido
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#ofertas">
+
+                                <i class="fa-solid fa-tags"></i>
+
+                                Ofertas
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <!-- CATEGORÍAS DINÁMICAS -->
+
+                <li class="desplegable">
+
+                    <button type="button" class="menu-enlace">
+
+                        Categorías
+
+                        <i class="fa-solid fa-chevron-down"></i>
+
+                    </button>
+
+                    <ul class="submenu">
+
+                        <li>
+
+                            <a href="{% url 'tienda:inicio' %}#catalogo">
+
+                                <i class="fa-solid fa-border-all"></i>
+
+                                Todas las categorías
+
+                            </a>
+
+                        </li>
+
+                        {% for categoria in categorias_menu %}
+
+                            <li>
+
+                                <a href="{% url 'tienda:inicio' %}?categoria={{ categoria.slug|urlencode }}#catalogo">
+
+                                    <i class="{{ categoria.icono|default:'fa-solid fa-book' }}"></i>
+
+                                    {{ categoria.nombre }}
+
+                                </a>
+
+                            </li>
+
+                        {% empty %}
+
+                            <li>
+
+                                <span style="display:block;padding:15px;">
+
+                                    No hay categorías disponibles.
+
+                                </span>
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}#novedades">
+                        Novedades
+                    </a>
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}#mas-vendidos">
+                        Más vendidos
+                    </a>
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}#importados">
+                        Importados
+                    </a>
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}#envio-rapido">
+
+                        <i class="fa-solid fa-bolt"></i>
+
+                        Envío rápido
+
+                    </a>
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:inicio' %}#ofertas">
+
+                        <i class="fa-solid fa-tag"></i>
+
+                        Ofertas
+
+                    </a>
+
+                </li>
+
+                <!-- RESEÑAS -->
+
+                {% url 'tienda:resenas' as url_resenas %}
+
+                <li>
+
+                    {% if url_resenas %}
+
+                        <a href="{{ url_resenas }}">
+
+                            <i class="fa-regular fa-star"></i>
+
+                            Reseñas
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="menu-enlace"
+                              aria-disabled="true"
+                              title="Reseñas próximamente">
+
+                            <i class="fa-regular fa-star"></i>
+
+                            Reseñas
+
+                        </span>
+
+                    {% endif %}
+
+                </li>
+
+                <li>
+
+                    <a href="{% url 'tienda:nosotros' %}">
+                        Nosotros
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main>
+
+        {% if messages %}
+
+            <div class="mensajes-sistema"
+                 aria-live="polite">
+
+                {% for message in messages %}
+
+                    <div class="mensaje-sistema {{ message.tags }}">
+
+                        {% if message.tags == 'success' %}
+
+                            <i class="fa-solid fa-circle-check"></i>
+
+                        {% elif message.tags == 'error' %}
+
+                            <i class="fa-solid fa-circle-exclamation"></i>
+
+                        {% elif message.tags == 'warning' %}
+
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+
+                        {% else %}
+
+                            <i class="fa-solid fa-circle-info"></i>
+
+                        {% endif %}
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+        {% block contenido %}
+        {% endblock %}
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="pie-pagina">
+
+        <div class="footer-contenido">
+
+            <!-- INFORMACIÓN DE LA LIBRERÍA -->
+
+            <div class="footer-columna">
+
+                <div class="footer-logo-definitivo">
+
+                    <img src="{% static 'tienda/img/logo.svg' %}"
+                         alt="Librería Letra Viva">
+
+                </div>
+
+                <p>
+
+                    Tus libros, siempre contigo.
+
+                    Descubre un mundo de historias
+                    y encuentra tu próxima lectura.
+
+                </p>
+
+            </div>
+
+            <!-- EXPLORAR -->
+
+            <div class="footer-columna">
+
+                <h3>Explora</h3>
+
+                <a href="{% url 'tienda:inicio' %}">
+                    Inicio
+                </a>
+
+                <a href="{% url 'tienda:inicio' %}#todos-los-libros">
+                    Libros
+                </a>
+
+                <a href="{% url 'tienda:inicio' %}#catalogo">
+                    Categorías
+                </a>
+
+                <a href="{% url 'tienda:inicio' %}#novedades">
+                    Novedades
+                </a>
+
+                <a href="{% url 'tienda:inicio' %}#ofertas">
+                    Ofertas
+                </a>
+
+                {% if url_resenas %}
+
+                    <a href="{{ url_resenas }}">
+                        Reseñas
+                    </a>
+
+                {% endif %}
+
+                <a href="{% url 'tienda:nosotros' %}">
+                    Nosotros
+                </a>
+
+            </div>
+
+            <!-- MI CUENTA -->
+
+            <div class="footer-columna">
+
+                <h3>Mi cuenta</h3>
+
+                {% if user.is_authenticated %}
+
+                    {% if user.is_staff %}
+
+                        <a href="{% url 'tienda:panel_admin' %}">
+
+                            <i class="fa-solid fa-user-shield"></i>
+
+                            Panel administrativo
+
+                        </a>
+
+                        <a href="{% url 'tienda:admin_libros' %}">
+
+                            <i class="fa-solid fa-book"></i>
+
+                            Gestionar libros
+
+                        </a>
+
+                        {% url 'tienda:admin_categorias' as url_admin_categorias %}
+
+                        {% if url_admin_categorias %}
+
+                            <a href="{{ url_admin_categorias }}">
+
+                                <i class="fa-solid fa-layer-group"></i>
+
+                                Gestionar categorías
+
+                            </a>
+
+                        {% endif %}
+
+                        {% url 'tienda:admin_usuarios' as url_admin_usuarios %}
+
+                        {% if url_admin_usuarios %}
+
+                            <a href="{{ url_admin_usuarios }}">
+
+                                <i class="fa-solid fa-users"></i>
+
+                                Gestionar usuarios
+
+                            </a>
+
+                        {% endif %}
+
+                        {% url 'tienda:admin_pedidos' as url_admin_pedidos %}
+
+                        {% if url_admin_pedidos %}
+
+                            <a href="{{ url_admin_pedidos }}">
+
+                                <i class="fa-solid fa-box"></i>
+
+                                Gestionar pedidos
+
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <a href="{% url 'tienda:perfil' %}">
+
+                            <i class="fa-regular fa-user"></i>
+
+                            Mi perfil
+
+                        </a>
+
+                        {% url 'tienda:mis_pedidos' as url_pedidos %}
+
+                        {% url 'tienda:favoritos' as url_favoritos %}
+
+                        {% url 'tienda:mis_resenas' as url_mis_resenas %}
+
+                        {% if url_pedidos %}
+
+                            <a href="{{ url_pedidos }}">
+
+                                <i class="fa-solid fa-box"></i>
+
+                                Mis pedidos
+
+                            </a>
+
+                        {% endif %}
+
+                        {% if url_favoritos %}
+
+                            <a href="{{ url_favoritos }}">
+
+                                <i class="fa-regular fa-heart"></i>
+
+                                Mis favoritos
+
+                            </a>
+
+                        {% endif %}
+
+                        {% if url_mis_resenas %}
+
+                            <a href="{{ url_mis_resenas }}">
+
+                                <i class="fa-regular fa-star"></i>
+
+                                Mis reseñas
+
+                            </a>
+
+                        {% endif %}
+
+                        {% if url_carrito %}
+
+                            <a href="{{ url_carrito }}">
+
+                                <i class="fa-solid fa-cart-shopping"></i>
+
+                                Mi carrito
+
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'tienda:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="footer-cerrar-sesion">
+
+                            <i class="fa-solid fa-right-from-bracket"></i>
+
+                            Cerrar sesión
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'tienda:login' %}">
+                        Iniciar sesión
+                    </a>
+
+                    <a href="{% url 'tienda:registro' %}">
+                        Registrarse
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <!-- ATENCIÓN AL CLIENTE -->
+
+            <div class="footer-columna">
+
+                <h3>Atención al cliente</h3>
+
+                <p>
+
+                    <i class="fa-solid fa-truck"></i>
+
+                    Envíos a todo México
+
+                </p>
+
+                <a href="{% url 'tienda:nosotros' %}#contacto">
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    Contáctanos
+
+                </a>
+
+                <a href="{% url 'tienda:nosotros' %}">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    Conoce nuestra librería
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="footer-inferior">
+
+            &copy; {% now "Y" %} Librería Letra Viva.
+
+            Todos los derechos reservados.
+
+        </div>
+
+    </footer>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{% static 'tienda/js/script.js' %}"></script>
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+
+</html>

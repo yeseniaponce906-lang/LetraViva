@@ -1,0 +1,374 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>{{ titulo_pagina }}</h1>
+
+        <p>
+            Organiza los libros de nuestra tienda
+            mediante categorías.
+        </p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_categorias' %}"
+       class="boton-limpiar">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Regresar
+
+    </a>
+
+</div>
+
+
+<div class="crud-formulario formulario-categoria">
+
+    <h2 class="form-titulo">
+
+        <i class="fa-solid fa-layer-group"></i>
+
+        Información de la categoría
+
+    </h2>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+
+            <div class="error-formulario">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- NOMBRE -->
+
+        <div class="grupo-formulario">
+
+            <label for="{{ form.nombre.id_for_label }}">
+
+                Nombre de la categoría *
+
+            </label>
+
+            {{ form.nombre }}
+
+            {% if form.nombre.errors %}
+
+                <div class="error-formulario">
+
+                    {{ form.nombre.errors }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- DESCRIPCIÓN -->
+
+        <div class="grupo-formulario">
+
+            <label for="{{ form.descripcion.id_for_label }}">
+
+                Descripción
+
+            </label>
+
+            {{ form.descripcion }}
+
+            {% if form.descripcion.errors %}
+
+                <div class="error-formulario">
+
+                    {{ form.descripcion.errors }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ICONO -->
+
+        <div class="grupo-formulario">
+
+            <label for="{{ form.icono.id_for_label }}">
+
+                Icono de la categoría *
+
+            </label>
+
+            {{ form.icono }}
+
+            {% if form.icono.errors %}
+
+                <div class="error-formulario">
+
+                    {{ form.icono.errors }}
+
+                </div>
+
+            {% endif %}
+
+            <p class="ayuda-iconos">
+
+                Selecciona uno de los siguientes iconos
+                o escribe una clase de Font Awesome.
+
+            </p>
+
+        </div>
+
+
+        <!-- SELECTOR DE ICONOS -->
+
+        <div class="selector-iconos">
+
+            <button type="button"
+                    data-icono="fa-solid fa-book-open"
+                    title="Literatura">
+
+                <i class="fa-solid fa-book-open"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-heart"
+                    title="Romance">
+
+                <i class="fa-solid fa-heart"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-flask"
+                    title="Ciencia">
+
+                <i class="fa-solid fa-flask"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-brain"
+                    title="Desarrollo personal">
+
+                <i class="fa-solid fa-brain"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-dragon"
+                    title="Fantasía">
+
+                <i class="fa-solid fa-dragon"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-child"
+                    title="Infantil">
+
+                <i class="fa-solid fa-child"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-graduation-cap"
+                    title="Educación">
+
+                <i class="fa-solid fa-graduation-cap"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-landmark"
+                    title="Historia">
+
+                <i class="fa-solid fa-landmark"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-rocket"
+                    title="Ciencia ficción">
+
+                <i class="fa-solid fa-rocket"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-magnifying-glass"
+                    title="Misterio">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-palette"
+                    title="Arte">
+
+                <i class="fa-solid fa-palette"></i>
+
+            </button>
+
+            <button type="button"
+                    data-icono="fa-solid fa-utensils"
+                    title="Gastronomía">
+
+                <i class="fa-solid fa-utensils"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- VISTA PREVIA -->
+
+        <div class="vista-categoria">
+
+            <i id="icono-preview"
+               class="fa-solid fa-book"></i>
+
+            <strong id="nombre-preview">
+
+                Nombre de la categoría
+
+            </strong>
+
+        </div>
+
+
+        <!-- ESTADO -->
+
+        <label class="opcion-comercial">
+
+            {{ form.activa }}
+
+            <span>Categoría activa y visible en la tienda</span>
+
+        </label>
+
+        {% if form.activa.errors %}
+
+            <div class="error-formulario">
+
+                {{ form.activa.errors }}
+
+            </div>
+
+        {% endif %}
+
+
+        <p class="ayuda-iconos">
+
+            Si desactivas una categoría, dejará de aparecer
+            en los filtros y sus libros se ocultarán de la tienda.
+
+        </p>
+
+
+        <!-- BOTONES -->
+
+        <div class="form-acciones">
+
+            <a href="{% url 'tienda:admin_categorias' %}"
+               class="boton-limpiar">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit" class="boton-agregar">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                {{ texto_boton }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const nombre = document.getElementById("id_nombre");
+
+    const icono = document.getElementById("id_icono");
+
+    const nombrePreview = document.getElementById("nombre-preview");
+
+    const iconoPreview = document.getElementById("icono-preview");
+
+    const botones = document.querySelectorAll("[data-icono]");
+
+
+    function actualizarVista() {
+
+        nombrePreview.textContent =
+            nombre.value.trim() || "Nombre de la categoría";
+
+        iconoPreview.className =
+            icono.value.trim() || "fa-solid fa-book";
+
+        botones.forEach(function (boton) {
+
+            boton.classList.toggle(
+                "icono-seleccionado",
+                boton.dataset.icono === icono.value
+            );
+
+        });
+
+    }
+
+
+    botones.forEach(function (boton) {
+
+        boton.addEventListener("click", function () {
+
+            icono.value = boton.dataset.icono;
+
+            actualizarVista();
+
+        });
+
+    });
+
+
+    nombre.addEventListener("input", actualizarVista);
+
+    icono.addEventListener("input", actualizarVista);
+
+    actualizarVista();
+
+});
+
+</script>
+
+{% endblock %}

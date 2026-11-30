@@ -1,0 +1,250 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Mi cuenta | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="cuenta-contenedor">
+
+    <!-- =========================================
+         BIENVENIDA DEL CLIENTE
+    ========================================== -->
+
+    <section class="cuenta-bienvenida">
+
+        <i class="fa-solid fa-circle-user"></i>
+
+        <h1>
+
+            ¡Hola, {{ user.first_name|default:user.username }}!
+
+        </h1>
+
+        <p>
+
+            Bienvenido a tu espacio personal en Letra Viva.
+
+        </p>
+
+    </section>
+
+
+    <!-- =========================================
+         TARJETAS DE MI CUENTA
+    ========================================== -->
+
+    <div class="cuenta-tarjetas">
+
+
+        <!-- DATOS PERSONALES -->
+
+        <article class="cuenta-tarjeta">
+
+            <i class="fa-solid fa-id-card"></i>
+
+            <h2>Mis datos personales</h2>
+
+            <p>
+
+                <strong>Nombre:</strong>
+
+                {{ user.first_name }} {{ user.last_name }}
+
+            </p>
+
+            <p>
+
+                <strong>Usuario:</strong>
+
+                {{ user.username }}
+
+            </p>
+
+            <p>
+
+                <strong>Correo:</strong>
+
+                {{ user.email }}
+
+            </p>
+
+            <p>
+
+                <strong>Tipo de cuenta:</strong>
+
+                Cliente
+
+            </p>
+
+        </article>
+
+
+        <!-- =========================================
+             MIS PEDIDOS
+        ========================================== -->
+
+        <article class="cuenta-tarjeta">
+
+            <i class="fa-solid fa-box"></i>
+
+            <h2>Mis pedidos</h2>
+
+            <p>
+
+                Consulta tu historial de compras,
+                los detalles de tus pedidos y el estado
+                de cada uno de ellos.
+
+            </p>
+
+            <a href="{% url 'tienda:mis_pedidos' %}"
+               class="boton-agregar"
+               style="margin-top: 15px;">
+
+                <i class="fa-solid fa-box-open"></i>
+
+                Consultar mis pedidos
+
+            </a>
+
+        </article>
+
+
+        <!-- =========================================
+             MIS FAVORITOS
+        ========================================== -->
+
+        <article class="cuenta-tarjeta">
+
+            <i class="fa-solid fa-heart"></i>
+
+            <h2>Mis favoritos</h2>
+
+            <p>
+
+                Encuentra todos los libros que has guardado
+                y consulta tus próximas lecturas.
+
+            </p>
+
+            {% url 'tienda:favoritos' as url_favoritos %}
+
+            {% if url_favoritos %}
+
+                <a href="{{ url_favoritos }}"
+                   class="boton-agregar"
+                   style="margin-top: 15px;">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    Consultar mis favoritos
+
+                </a>
+
+            {% else %}
+
+                <span class="proximamente">
+
+                    Próximamente
+
+                </span>
+
+            {% endif %}
+
+        </article>
+
+
+        <!-- =========================================
+             MIS RESEÑAS
+        ========================================== -->
+
+        <article class="cuenta-tarjeta">
+
+            <i class="fa-solid fa-star"></i>
+
+            <h2>Mis reseñas</h2>
+
+            <p>
+
+                Consulta y administra tus opiniones
+                y calificaciones sobre los libros.
+
+            </p>
+
+            {% url 'tienda:mis_resenas' as url_mis_resenas %}
+
+            {% if url_mis_resenas %}
+
+                <a href="{{ url_mis_resenas }}"
+                   class="boton-agregar"
+                   style="margin-top: 15px;">
+
+                    <i class="fa-solid fa-star"></i>
+
+                    Consultar mis reseñas
+
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'tienda:resenas' %}"
+                   class="boton-agregar"
+                   style="margin-top: 15px;">
+
+                    <i class="fa-solid fa-comments"></i>
+
+                    Ver reseñas de la comunidad
+
+                </a>
+
+            {% endif %}
+
+        </article>
+
+    </div>
+
+
+    <!-- =========================================
+         ACCIONES DE LA CUENTA
+    ========================================== -->
+
+    <div class="cuenta-acciones">
+
+
+        <!-- CONTINUAR EXPLORANDO -->
+
+        <a href="{% url 'tienda:inicio' %}"
+           class="boton-principal">
+
+            <i class="fa-solid fa-book-open"></i>
+
+            Continuar explorando
+
+        </a>
+
+
+        <!-- CERRAR SESIÓN -->
+
+        <form method="POST"
+              action="{% url 'tienda:logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="boton-salir">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Cerrar sesión
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

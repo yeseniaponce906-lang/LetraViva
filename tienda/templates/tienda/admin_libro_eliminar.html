@@ -1,0 +1,90 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="eliminar-contenedor">
+
+    <div class="eliminar-tarjeta">
+
+        <div class="eliminar-icono">
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+        </div>
+
+        <h1>Eliminar libro</h1>
+
+        <p>
+            ¿Estás seguro de que deseas eliminar este libro
+            del catálogo?
+        </p>
+
+
+        <div class="libro-eliminar-info">
+
+            {% if libro.imagen %}
+
+                <img src="{{ libro.imagen.url }}"
+                     alt="{{ libro.titulo }}">
+
+            {% else %}
+
+                <i class="fa-solid fa-book"></i>
+
+            {% endif %}
+
+
+            <div>
+
+                <h2>{{ libro.titulo }}</h2>
+
+                <p>{{ libro.autor }}</p>
+
+                <strong>
+                    ${{ libro.precio_final|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p class="advertencia-eliminar">
+
+            Esta acción eliminará el registro del libro
+            y no se puede deshacer.
+
+        </p>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-acciones">
+
+                <a href="{% url 'tienda:admin_libros' %}"
+                   class="boton-limpiar">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="boton-confirmar-eliminar">
+
+                    <i class="fa-solid fa-trash"></i>
+
+                    Sí, eliminar libro
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

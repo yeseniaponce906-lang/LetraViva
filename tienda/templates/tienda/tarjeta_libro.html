@@ -1,0 +1,253 @@
+<article class="tarjeta-libro">
+
+    <!-- =========================================
+         BOTÓN DE FAVORITOS
+    ========================================== -->
+
+    {% if user.is_authenticated and not user.is_staff %}
+
+        {% if libro.pk in favoritos_ids %}
+
+            <form method="POST"
+                  action="{% url 'tienda:eliminar_favorito' libro.pk %}"
+                  class="form-favorito-tarjeta">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton-favorito favorito-activo"
+                        title="Quitar de favoritos"
+                        aria-label="Quitar de favoritos">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <form method="POST"
+                  action="{% url 'tienda:agregar_favorito' libro.pk %}"
+                  class="form-favorito-tarjeta">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton-favorito"
+                        title="Agregar a favoritos"
+                        aria-label="Agregar a favoritos">
+
+                    <i class="fa-regular fa-heart"></i>
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    {% elif not user.is_authenticated %}
+
+        <a href="{% url 'tienda:login' %}"
+           class="boton-favorito favorito-visitante"
+           title="Inicia sesión para guardar favoritos"
+           aria-label="Inicia sesión para guardar favoritos">
+
+            <i class="fa-regular fa-heart"></i>
+
+        </a>
+
+    {% endif %}
+
+
+    <!-- PORTADA -->
+
+    <a href="{% url 'tienda:detalle_libro' libro.pk %}"
+       class="libro-portada">
+
+        {% if libro.descuento > 0 %}
+
+            <span class="etiqueta-descuento">
+
+                -{{ libro.descuento }}%
+
+            </span>
+
+        {% endif %}
+
+        {% if libro.imagen %}
+
+            <img src="{{ libro.imagen.url }}"
+                 alt="{{ libro.titulo }}"
+                 loading="lazy">
+
+        {% else %}
+
+            <div class="libro-sin-imagen">
+
+                <i class="fa-solid fa-book-open"></i>
+
+            </div>
+
+        {% endif %}
+
+    </a>
+
+
+    <!-- INFORMACIÓN DEL LIBRO -->
+
+    <div class="libro-informacion">
+
+        <h3>
+
+            <a href="{% url 'tienda:detalle_libro' libro.pk %}">
+
+                {{ libro.titulo }}
+
+            </a>
+
+        </h3>
+
+        <p class="libro-autor">
+
+            {{ libro.autor }}
+
+        </p>
+
+
+        <!-- RESEÑAS -->
+
+        <a href="{% url 'tienda:detalle_libro' libro.pk %}#opiniones"
+           class="libro-calificacion">
+
+            <i class="fa-regular fa-star"></i>
+
+            Ver opiniones
+
+        </a>
+
+
+        <!-- PRECIO -->
+
+        {% if libro.descuento > 0 %}
+
+            <del class="libro-precio-anterior">
+
+                ${{ libro.precio|floatformat:2 }}
+
+            </del>
+
+        {% endif %}
+
+        <p class="libro-precio">
+
+            ${{ libro.precio_final|floatformat:2 }}
+
+        </p>
+
+
+        <!-- EXISTENCIAS -->
+
+        {% if libro.existencias > 0 %}
+
+            <span class="libro-disponible">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                Disponible
+
+            </span>
+
+        {% else %}
+
+            <span class="libro-agotado">
+
+                Agotado
+
+            </span>
+
+        {% endif %}
+
+
+        <!-- ENVÍO RÁPIDO -->
+
+        {% if libro.envio_rapido and libro.existencias > 0 %}
+
+            <span class="libro-envio">
+
+                <i class="fa-solid fa-bolt"></i>
+
+                Envío rápido
+
+            </span>
+
+        {% endif %}
+
+
+        <!-- ACCIONES DEL LIBRO -->
+
+        <div class="acciones-tarjeta-libro">
+
+            <a href="{% url 'tienda:detalle_libro' libro.pk %}"
+               class="boton-ver-detalles">
+
+                Ver detalles
+
+            </a>
+
+            {% if not user.is_staff %}
+
+                {% if libro.existencias > 0 %}
+
+                    {% if user.is_authenticated %}
+
+                        <form method="POST"
+                              action="{% url 'tienda:agregar_carrito' libro.pk %}">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="cantidad"
+                                   value="1">
+
+                            <button type="submit"
+                                    class="boton-carrito-libro">
+
+                                <i class="fa-solid fa-cart-shopping"></i>
+
+                                Agregar al carrito
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <a href="{% url 'tienda:login' %}"
+                           class="boton-carrito-libro boton-ver-libro">
+
+                            Inicia sesión para comprar
+
+                        </a>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <button type="button"
+                            class="boton-carrito-libro"
+                            disabled>
+
+                        Agotado
+
+                    </button>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</article>

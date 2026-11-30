@@ -1,0 +1,258 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Administración de pedidos</h1>
+
+        <p>
+
+            Consulta y gestiona las compras
+            realizadas por nuestros clientes.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- BUSCADOR Y FILTROS -->
+
+<div class="crud-filtros">
+
+    <form method="GET"
+          class="form-filtros form-filtros-categorias">
+
+        <input type="search"
+               name="q"
+               value="{{ busqueda }}"
+               placeholder="Buscar pedido o cliente..."
+               class="campo-formulario"
+               aria-label="Buscar pedidos">
+
+        <select name="estado"
+                class="campo-formulario"
+                aria-label="Estado del pedido">
+
+            <option value="">Todos los estados</option>
+
+            {% for valor, texto in estados %}
+
+                <option value="{{ valor }}"
+                    {% if valor == estado_seleccionado %}selected{% endif %}>
+
+                    {{ texto }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit"
+                class="boton-agregar">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            Buscar
+
+        </button>
+
+        <a href="{% url 'tienda:admin_pedidos' %}"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+</div>
+
+
+<p class="total-resultados">
+
+    {{ total_pedidos }} pedido(s) encontrado(s)
+
+</p>
+
+
+<div class="tabla-contenedor">
+
+    <table class="tabla-admin tabla-pedidos">
+
+        <thead>
+
+            <tr>
+
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Productos</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for pedido in pedidos %}
+
+                <tr>
+
+                    <td>
+
+                        <strong class="titulo-tabla">
+
+                            {{ pedido.numero_pedido }}
+
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        {{ pedido.nombre_completo }}
+
+                        <small class="autor-tabla">
+
+                            {{ pedido.usuario.username }}
+
+                        </small>
+
+                    </td>
+
+                    <td>
+
+                        {{ pedido.fecha_creacion|date:"d/m/Y" }}
+
+                    </td>
+
+                    <td>
+
+                        {{ pedido.cantidad_productos }}
+
+                    </td>
+
+                    <td>
+
+                        <strong class="precio-tabla">
+
+                            ${{ pedido.total|floatformat:2 }}
+
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        <span class="estado-pedido estado-{{ pedido.estado }}">
+
+                            {{ pedido.get_estado_display }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-pedido-admin">
+
+                            <a href="{% url 'tienda:detalle_pedido' pedido.pk %}"
+                               class="boton-editar"
+                               title="Ver pedido">
+
+                                <i class="fa-solid fa-eye"></i>
+
+                            </a>
+
+                            {% if pedido.estados_permitidos %}
+
+                                <form method="POST"
+                                      action="{% url 'tienda:admin_pedido_estado' pedido.pk %}"
+                                      class="form-estado-pedido"
+                                      onsubmit="return confirm('¿Confirmas el cambio de estado del pedido?');">
+
+                                    {% csrf_token %}
+
+                                    <select name="estado"
+                                            aria-label="Nuevo estado"
+                                            required>
+
+                                        <option value="">
+
+                                            Cambiar estado
+
+                                        </option>
+
+                                        {% for valor, texto in pedido.estados_permitidos %}
+
+                                            <option value="{{ valor }}">
+
+                                                {{ texto }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <button type="submit"
+                                            class="boton-editar"
+                                            title="Guardar estado">
+
+                                        <i class="fa-solid fa-floppy-disk"></i>
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7">
+
+                        <div class="tabla-vacia">
+
+                            <i class="fa-solid fa-box-open"></i>
+
+                            <h2>No hay pedidos registrados</h2>
+
+                            <p>
+
+                                Las compras de nuestros clientes
+                                aparecerán aquí.
+
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

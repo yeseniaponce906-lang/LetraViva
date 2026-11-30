@@ -1,0 +1,276 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<!-- ENCABEZADO -->
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Gestión de categorías</h1>
+
+        <p>
+            Organiza y administra las categorías
+            de Librería Letra Viva.
+        </p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_categoria_agregar' %}"
+       class="boton-agregar">
+
+        <i class="fa-solid fa-plus"></i>
+
+        Agregar categoría
+
+    </a>
+
+</div>
+
+
+<!-- BUSCADOR -->
+
+<div class="crud-filtros">
+
+    <form method="GET"
+          class="form-filtros form-filtros-categorias">
+
+        <input type="search"
+               name="q"
+               value="{{ busqueda }}"
+               placeholder="Buscar categorías..."
+               class="campo-formulario"
+               aria-label="Buscar categorías">
+
+
+        <select name="estado"
+                class="campo-formulario"
+                aria-label="Estado de categoría">
+
+            <option value="">
+                Todos los estados
+            </option>
+
+            <option value="activa"
+                {% if estado_seleccionado == 'activa' %}
+                    selected
+                {% endif %}>
+
+                Activas
+
+            </option>
+
+            <option value="inactiva"
+                {% if estado_seleccionado == 'inactiva' %}
+                    selected
+                {% endif %}>
+
+                Inactivas
+
+            </option>
+
+        </select>
+
+
+        <button type="submit" class="boton-agregar">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            Buscar
+
+        </button>
+
+
+        <a href="{% url 'tienda:admin_categorias' %}"
+           class="boton-limpiar">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+</div>
+
+
+<!-- RESULTADOS -->
+
+<p class="total-resultados">
+
+    {{ total_resultados }} categoría(s) encontrada(s)
+
+</p>
+
+
+<!-- TABLA DE CATEGORÍAS -->
+
+<div class="tabla-contenedor">
+
+    <table class="tabla-admin tabla-categorias">
+
+        <thead>
+
+            <tr>
+
+                <th>Icono</th>
+
+                <th>Categoría</th>
+
+                <th>Descripción</th>
+
+                <th>Libros</th>
+
+                <th>Estado</th>
+
+                <th>Acciones</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for categoria in categorias %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="icono-categoria-admin">
+
+                            <i class="{{ categoria.icono }}"></i>
+
+                        </div>
+
+                    </td>
+
+
+                    <td>
+
+                        <strong class="titulo-tabla">
+
+                            {{ categoria.nombre }}
+
+                        </strong>
+
+                        <small class="autor-tabla">
+
+                            {{ categoria.slug }}
+
+                        </small>
+
+                    </td>
+
+
+                    <td class="descripcion-categoria-tabla">
+
+                        {{ categoria.descripcion|default:"Sin descripción"|truncatechars:100 }}
+
+                    </td>
+
+
+                    <td>
+
+                        <span class="cantidad-libros-categoria">
+
+                            {{ categoria.total_libros }}
+
+                        </span>
+
+                    </td>
+
+
+                    <td>
+
+                        {% if categoria.activa %}
+
+                            <span class="estado-disponible">
+
+                                Activa
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-inactivo">
+
+                                Inactiva
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'tienda:admin_categoria_editar' categoria.pk %}"
+                               class="boton-editar"
+                               title="Editar categoría"
+                               aria-label="Editar {{ categoria.nombre }}">
+
+                                <i class="fa-solid fa-pen-to-square"></i>
+
+                            </a>
+
+
+                            <a href="{% url 'tienda:admin_categoria_eliminar' categoria.pk %}"
+                               class="boton-eliminar"
+                               title="Eliminar categoría"
+                               aria-label="Eliminar {{ categoria.nombre }}">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="tabla-vacia">
+
+                            <i class="fa-solid fa-layer-group"></i>
+
+                            <h2>No encontramos categorías</h2>
+
+                            <p>
+                                Agrega una categoría o modifica los filtros.
+                            </p>
+
+                            <a href="{% url 'tienda:admin_categoria_agregar' %}"
+                               class="boton-agregar">
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Agregar categoría
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

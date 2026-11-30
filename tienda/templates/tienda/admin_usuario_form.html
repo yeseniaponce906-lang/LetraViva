@@ -1,0 +1,109 @@
+{% extends 'tienda/panel_base.html' %}
+
+{% block panel_contenido %}
+
+<div class="crud-encabezado">
+
+    <div>
+
+        <h1>Editar usuario</h1>
+
+        <p>
+
+            Actualiza los datos de {{ usuario.username }}.
+
+        </p>
+
+    </div>
+
+    <a href="{% url 'tienda:admin_usuarios' %}"
+       class="boton-limpiar">
+
+        <i class="fa-solid fa-arrow-left"></i>
+        Regresar
+
+    </a>
+
+</div>
+
+
+<div class="crud-formulario">
+
+    <h2 class="form-titulo">
+
+        <i class="fa-solid fa-user-pen"></i>
+        Información personal
+
+    </h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+
+            {% for campo in form %}
+
+                <div class="grupo-formulario">
+
+                    <label for="{{ campo.id_for_label }}">
+
+                        {{ campo.label }}
+
+                        {% if campo.field.required %}*{% endif %}
+
+                    </label>
+
+                    {{ campo }}
+
+                    {% if campo.errors %}
+
+                        <div class="error-formulario">
+
+                            {{ campo.errors }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="aviso-usuario">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            La contraseña y los permisos de la cuenta
+            no se modificarán.
+
+        </div>
+
+        <div class="form-acciones">
+
+            <a href="{% url 'tienda:admin_usuarios' %}"
+               class="boton-limpiar">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="boton-agregar">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+                Guardar cambios
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,473 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Mi carrito | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="carrito-contenedor">
+
+    <!-- ENCABEZADO -->
+
+    <div class="carrito-encabezado">
+
+        <div>
+
+            <h1>
+
+                <i class="fa-solid fa-cart-shopping"></i>
+
+                Mi carrito de compras
+
+            </h1>
+
+            <p>
+
+                Tienes {{ cantidad_total }} libro(s) en tu carrito.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+           class="boton-limpiar">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Seguir comprando
+
+        </a>
+
+    </div>
+
+
+    {% if items %}
+
+        <div class="carrito-distribucion">
+
+            <!-- PRODUCTOS -->
+
+            <section class="carrito-productos">
+
+                {% for item in items %}
+
+                    <article class="carrito-producto">
+
+                        <div class="carrito-portada">
+
+                            {% if item.libro.imagen %}
+
+                                <img src="{{ item.libro.imagen.url }}"
+                                     alt="{{ item.libro.titulo }}">
+
+                            {% else %}
+
+                                <i class="fa-solid fa-book-open"></i>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- INFORMACIÓN DEL LIBRO -->
+
+                        <div class="carrito-informacion">
+
+                            {% if item.libro.disponible and item.libro.categoria.activa %}
+
+                                <a href="{% url 'tienda:detalle_libro' item.libro.pk %}">
+
+                                    <h2>{{ item.libro.titulo }}</h2>
+
+                                </a>
+
+                            {% else %}
+
+                                <h2>{{ item.libro.titulo }}</h2>
+
+                            {% endif %}
+
+                            <p>{{ item.libro.autor }}</p>
+
+                            <small>
+
+                                {{ item.libro.categoria.nombre }}
+
+                            </small>
+
+
+                            {% if item.libro.descuento > 0 %}
+
+                                <del>
+
+                                    ${{ item.libro.precio|floatformat:2 }}
+
+                                </del>
+
+                            {% endif %}
+
+
+                            <strong class="carrito-precio">
+
+                                ${{ item.precio_unitario|floatformat:2 }}
+
+                            </strong>
+
+
+                            {% if item.disponible_para_compra %}
+
+                                <span class="libro-disponible">
+
+                                    <i class="fa-solid fa-circle-check"></i>
+
+                                    Disponible
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="libro-agotado">
+
+                                    Revisa la disponibilidad o cantidad.
+
+                                </span>
+
+                            {% endif %}
+
+
+                            <!-- CAMBIAR CANTIDAD -->
+
+                            <form method="POST"
+                                  action="{% url 'tienda:actualizar_carrito' item.pk %}"
+                                  class="carrito-cantidad">
+
+                                {% csrf_token %}
+
+                                <label for="cantidad-{{ item.pk }}">
+
+                                    Cantidad:
+
+                                </label>
+
+                                <div class="control-cantidad">
+
+                                    <button type="button"
+                                            class="cantidad-menos"
+                                            aria-label="Disminuir cantidad">
+
+                                        <i class="fa-solid fa-minus"></i>
+
+                                    </button>
+
+                                    <input type="number"
+                                           name="cantidad"
+                                           id="cantidad-{{ item.pk }}"
+                                           value="{{ item.cantidad }}"
+                                           min="1"
+                                           max="{{ item.libro.existencias }}"
+                                           required>
+
+                                    <button type="button"
+                                            class="cantidad-mas"
+                                            aria-label="Aumentar cantidad">
+
+                                        <i class="fa-solid fa-plus"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <button type="submit"
+                                        class="boton-actualizar-cantidad">
+
+                                    Actualizar
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- SUBTOTAL Y ELIMINAR -->
+
+                        <div class="carrito-acciones">
+
+                            <small>Subtotal</small>
+
+                            <strong>
+
+                                ${{ item.subtotal|floatformat:2 }}
+
+                            </strong>
+
+                            <form method="POST"
+                                  action="{% url 'tienda:eliminar_carrito' item.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="boton-quitar-carrito">
+
+                                    <i class="fa-solid fa-trash"></i>
+
+                                    Eliminar
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+
+                <!-- VACIAR CARRITO -->
+
+                <form method="POST"
+                      action="{% url 'tienda:vaciar_carrito' %}"
+                      class="form-vaciar-carrito">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="boton-vaciar-carrito"
+                            onclick="return confirm('¿Deseas eliminar todos los productos del carrito?');">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                        Vaciar carrito
+
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- RESUMEN DE COMPRA -->
+
+            <aside class="resumen-compra">
+
+                <h2>Resumen de compra</h2>
+
+                <div class="resumen-linea">
+
+                    <span>Productos</span>
+
+                    <strong>{{ cantidad_total }}</strong>
+
+                </div>
+
+                <div class="resumen-linea">
+
+                    <span>Subtotal original</span>
+
+                    <strong>
+
+                        ${{ subtotal_original|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                <div class="resumen-linea resumen-ahorro">
+
+                    <span>Descuentos</span>
+
+                    <strong>
+
+                        -${{ ahorro|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                <div class="resumen-linea">
+
+                    <span>Envío</span>
+
+                    <small>Pendiente de confirmar</small>
+
+                </div>
+
+                <div class="resumen-total">
+
+                    <span>Total de productos</span>
+
+                    <strong>
+
+                        ${{ total|floatformat:2 }}
+
+                        <small>MXN</small>
+
+                    </strong>
+
+                </div>
+
+
+                <!-- CONFIRMAR COMPRA -->
+
+                {% url 'tienda:checkout' as url_checkout %}
+
+                {% if compra_permitida and url_checkout %}
+
+                    <a href="{{ url_checkout }}"
+                       class="boton-comprar-carrito">
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        Continuar con la compra
+
+                    </a>
+
+                {% else %}
+
+                    <button type="button"
+                            class="boton-comprar-carrito"
+                            disabled>
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        Continuar con la compra
+
+                    </button>
+
+                    {% if not compra_permitida %}
+
+                        <p class="aviso-carrito">
+
+                            Revisa los productos que ya no tienen
+                            suficientes existencias.
+
+                        </p>
+
+                    {% else %}
+
+                        <p class="aviso-carrito">
+
+                            Confirmación de pedidos próximamente.
+
+                        </p>
+
+                    {% endif %}
+
+                {% endif %}
+
+
+                <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+                   class="seguir-comprando">
+
+                    Seguir comprando
+
+                </a>
+
+                <div class="compra-segura">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <span>
+
+                        Tus datos están protegidos.
+
+                    </span>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <!-- CARRITO VACÍO -->
+
+        <div class="carrito-vacio">
+
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            <h2>Tu carrito está vacío</h2>
+
+            <p>
+
+                Descubre nuevas historias y agrega
+                tus libros favoritos al carrito.
+
+            </p>
+
+            <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+               class="boton-agregar">
+
+                <i class="fa-solid fa-book-open"></i>
+
+                Explorar catálogo
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const controles = document.querySelectorAll(
+        ".control-cantidad"
+    );
+
+    controles.forEach(function (control) {
+
+        const input = control.querySelector("input");
+
+        const menos = control.querySelector(
+            ".cantidad-menos"
+        );
+
+        const mas = control.querySelector(
+            ".cantidad-mas"
+        );
+
+        menos.addEventListener("click", function () {
+
+            const cantidad = Number(input.value) || 1;
+
+            if (cantidad > 1) {
+
+                input.value = cantidad - 1;
+
+            }
+
+        });
+
+        mas.addEventListener("click", function () {
+
+            const cantidad = Number(input.value) || 1;
+
+            const maximo = Number(input.max);
+
+            if (cantidad < maximo) {
+
+                input.value = cantidad + 1;
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

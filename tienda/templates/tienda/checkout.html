@@ -1,0 +1,287 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Finalizar compra | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="checkout-contenedor">
+
+    <!-- PROGRESO DE COMPRA -->
+
+    <div class="checkout-pasos">
+
+        <span class="paso-completado">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Carrito
+
+        </span>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span class="paso-actual">
+
+            2. Datos de envío
+
+        </span>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>
+
+            3. Confirmación
+
+        </span>
+
+    </div>
+
+
+    <div class="carrito-encabezado">
+
+        <div>
+
+            <h1>Finalizar compra</h1>
+
+            <p>Completa tus datos para registrar el pedido.</p>
+
+        </div>
+
+        <a href="{% url 'tienda:carrito' %}"
+           class="boton-limpiar">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Regresar al carrito
+
+        </a>
+
+    </div>
+
+
+    <form method="POST" class="checkout-distribucion">
+
+        {% csrf_token %}
+
+
+        <!-- FORMULARIO DE ENVÍO -->
+
+        <section class="checkout-formulario">
+
+            <h2 class="form-titulo">
+
+                <i class="fa-solid fa-location-dot"></i>
+
+                Datos de envío
+
+            </h2>
+
+            {{ form.non_field_errors }}
+
+            <div class="form-grid">
+
+                {% for campo in form %}
+
+                    {% if campo.name != 'metodo_pago' %}
+
+                        <div class="grupo-formulario {% if campo.name == 'referencias' or campo.name == 'direccion' %}campo-completo{% endif %}">
+
+                            <label for="{{ campo.id_for_label }}">
+
+                                {{ campo.label }}
+
+                                {% if campo.field.required %}
+                                    *
+                                {% endif %}
+
+                            </label>
+
+                            {{ campo }}
+
+                            {% if campo.errors %}
+
+                                <div class="error-formulario">
+
+                                    {{ campo.errors }}
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- MÉTODO DE PAGO -->
+
+            <h2 class="form-titulo">
+
+                <i class="fa-solid fa-credit-card"></i>
+
+                Método de pago
+
+            </h2>
+
+            <div class="metodos-pago">
+
+                {% for opcion in form.metodo_pago %}
+
+                    <label class="metodo-pago">
+
+                        {{ opcion.tag }}
+
+                        <i class="{% if forloop.first %}fa-solid fa-money-bill-wave{% else %}fa-solid fa-building-columns{% endif %}"></i>
+
+                        <span>{{ opcion.choice_label }}</span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            {{ form.metodo_pago.errors }}
+
+            <p class="aviso-pago">
+
+                Este pedido no realizará ningún cargo bancario
+                automático. El pago se gestionará por separado.
+
+            </p>
+
+        </section>
+
+
+        <!-- RESUMEN DEL PEDIDO -->
+
+        <aside class="resumen-compra">
+
+            <h2>Tu pedido</h2>
+
+            {% for item in items %}
+
+                <div class="checkout-producto">
+
+                    {% if item.libro.imagen %}
+
+                        <img src="{{ item.libro.imagen.url }}"
+                             alt="{{ item.libro.titulo }}">
+
+                    {% endif %}
+
+                    <div>
+
+                        <strong>{{ item.libro.titulo }}</strong>
+
+                        <p>
+
+                            {{ item.cantidad }} unidad(es)
+                            × ${{ item.precio_unitario|floatformat:2 }}
+
+                        </p>
+
+                        <strong class="checkout-precio">
+
+                            ${{ item.subtotal|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+            <div class="resumen-linea">
+
+                <span>Subtotal original</span>
+
+                <strong>
+
+                    ${{ subtotal_original|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="resumen-linea resumen-ahorro">
+
+                <span>Descuentos</span>
+
+                <strong>
+
+                    -${{ descuento|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="resumen-linea">
+
+                <span>Envío</span>
+
+                <strong>
+
+                    {% if costo_envio == 0 %}
+
+                        Gratis
+
+                    {% else %}
+
+                        ${{ costo_envio|floatformat:2 }}
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+
+            <div class="resumen-total">
+
+                <span>Total del pedido</span>
+
+                <strong>
+
+                    ${{ total|floatformat:2 }}
+
+                    <small>MXN</small>
+
+                </strong>
+
+            </div>
+
+
+            <button type="submit"
+                    class="boton-comprar-carrito">
+
+                <i class="fa-solid fa-check"></i>
+
+                Confirmar pedido
+
+            </button>
+
+            <p class="aviso-carrito">
+
+                Al confirmar, se registrará tu pedido y
+                se descontarán las unidades del inventario.
+
+            </p>
+
+        </aside>
+
+    </form>
+
+</div>
+
+{% endblock %}

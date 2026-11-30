@@ -1,0 +1,134 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Pedido registrado | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="pedido-exitoso-contenedor">
+
+    <div class="pedido-exitoso">
+
+        <div class="icono-pedido-exitoso">
+
+            <i class="fa-solid fa-check"></i>
+
+        </div>
+
+        <h1>¡Gracias por tu compra!</h1>
+
+        <p>
+
+            Tu pedido se ha registrado correctamente
+            en Librería Letra Viva.
+
+        </p>
+
+
+        <div class="numero-pedido">
+
+            <span>Número de pedido</span>
+
+            <strong>{{ pedido.numero_pedido }}</strong>
+
+        </div>
+
+
+        <div class="pedido-resumen-exitoso">
+
+            <div>
+
+                <span>Cliente</span>
+
+                <strong>{{ pedido.nombre_completo }}</strong>
+
+            </div>
+
+            <div>
+
+                <span>Fecha</span>
+
+                <strong>
+
+                    {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Método de pago</span>
+
+                <strong>
+
+                    {{ pedido.get_metodo_pago_display }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Estado</span>
+
+                <strong>{{ pedido.get_estado_display }}</strong>
+
+            </div>
+
+            <div>
+
+                <span>Total</span>
+
+                <strong class="checkout-precio">
+
+                    ${{ pedido.total|floatformat:2 }} MXN
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p class="aviso-pago">
+
+            Tu pedido está pendiente de confirmación.
+            No se ha realizado ningún cargo bancario.
+
+        </p>
+
+
+        <div class="pedido-botones">
+
+            <a href="{% url 'tienda:detalle_pedido' pedido.pk %}"
+               class="boton-agregar">
+
+                <i class="fa-solid fa-box"></i>
+
+                Ver mi pedido
+
+            </a>
+
+            <a href="{% url 'tienda:mis_pedidos' %}"
+               class="boton-limpiar">
+
+                Mis pedidos
+
+            </a>
+
+            <a href="{% url 'tienda:inicio' %}"
+               class="boton-limpiar">
+
+                Seguir comprando
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

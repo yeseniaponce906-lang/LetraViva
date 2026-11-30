@@ -1,0 +1,210 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}
+Reseñas | Librería Letra Viva
+{% endblock %}
+
+{% block contenido %}
+
+<div class="pagina-opiniones">
+
+    <div class="encabezado-opiniones">
+
+        <i class="fa-solid fa-star"></i>
+
+        <h1>Opiniones de nuestros lectores</h1>
+
+        <p>
+
+            Descubre experiencias y recomendaciones
+            de nuestra comunidad de lectores.
+
+        </p>
+
+    </div>
+
+
+    <div class="crud-filtros">
+
+        <form method="GET"
+              class="form-filtros form-filtros-categorias">
+
+            <input type="search"
+                   name="q"
+                   value="{{ busqueda }}"
+                   class="campo-formulario"
+                   placeholder="Buscar opiniones o libros..."
+                   aria-label="Buscar opiniones">
+
+            <select name="calificacion"
+                    class="campo-formulario"
+                    aria-label="Calificación">
+
+                <option value="">
+                    Todas las calificaciones
+                </option>
+
+                {% for estrella in estrellas %}
+
+                    <option value="{{ estrella }}"
+                        {% if calificacion_seleccionada == estrella|stringformat:"s" %}selected{% endif %}>
+
+                        {{ estrella }} estrella(s)
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    class="boton-agregar">
+
+                Buscar
+
+            </button>
+
+            <a href="{% url 'tienda:resenas' %}"
+               class="boton-limpiar">
+
+                Limpiar
+
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <p class="total-resultados">
+
+        {{ total_resenas }} opiniones encontradas
+
+    </p>
+
+
+    <div class="grid-opiniones">
+
+        {% for resena in resenas %}
+
+            <article class="tarjeta-resena">
+
+                <a href="{% url 'tienda:detalle_libro' resena.libro.pk %}"
+                   class="libro-resena-info">
+
+                    {% if resena.libro.imagen %}
+
+                        <img src="{{ resena.libro.imagen.url }}"
+                             alt="{{ resena.libro.titulo }}">
+
+                    {% endif %}
+
+                    <div>
+
+                        <h2>{{ resena.libro.titulo }}</h2>
+
+                        <p>{{ resena.libro.autor }}</p>
+
+                    </div>
+
+                </a>
+
+
+                <div class="resena-usuario">
+
+                    <div class="avatar-resena">
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+
+                            {{ resena.usuario.first_name|default:resena.usuario.username }}
+
+                        </strong>
+
+                        <small>
+
+                            {{ resena.fecha_creacion|date:"d/m/Y" }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="estrellas-resena">
+
+                    {% for estrella in estrellas %}
+
+                        <i class="{% if estrella <= resena.calificacion %}fa-solid{% else %}fa-regular{% endif %} fa-star"></i>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <p>{{ resena.comentario|linebreaksbr }}</p>
+
+
+                {% if user == resena.usuario and not user.is_staff %}
+
+                    <div class="form-acciones">
+
+                        <a href="{% url 'tienda:editar_resena' resena.pk %}"
+                           class="boton-editar"
+                           title="Editar mi reseña">
+
+                            <i class="fa-solid fa-pen"></i>
+
+                        </a>
+
+                        <a href="{% url 'tienda:eliminar_resena' resena.pk %}"
+                           class="boton-eliminar"
+                           title="Eliminar mi reseña">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="resenas-vacias">
+
+                <i class="fa-regular fa-comments"></i>
+
+                <h2>No encontramos reseñas</h2>
+
+                <p>
+
+                    Explora nuestro catálogo y comparte
+                    tu opinión sobre tus libros favoritos.
+
+                </p>
+
+                <a href="{% url 'tienda:inicio' %}#todos-los-libros"
+                   class="boton-agregar">
+
+                    Explorar libros
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
