@@ -1,0 +1,34 @@
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Archivos de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Base de datos local
+db.sqlite3
+db.sqlite3-*
+
+# Credenciales privadas
+.env
+.env.*
+!.env.example
+
+# Archivos multimedia
+media/
+
+# Archivos estaticos
+staticfiles/
+
+# Visual Studio Code
+.vscode/
+
+# Archivos temporales
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
