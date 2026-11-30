@@ -801,16 +801,24 @@
 
     </footer>
 
-       <!-- JAVASCRIPT -->
+      
+    <!-- JAVASCRIPT ORIGINAL -->
 
     <script src="{% static 'tienda/js/script.js' %}"></script>
 
     {% block extra_js %}
     {% endblock %}
 
-    <!-- CHAT DE ATENCION AL CLIENTE -->
+
+    <!-- SISTEMA DE MENSAJERIA LETRA VIVA -->
+
+    <link rel="stylesheet"
+          href="{% static 'tienda/css/chat.css' %}?v=1">
 
     {% include 'tienda/chat_cliente.html' %}
+
+    <script src="{% static 'tienda/js/chat.js' %}?v=1"
+            defer></script>
 
 </body>
 
