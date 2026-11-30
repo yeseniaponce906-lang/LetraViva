@@ -1,0 +1,259 @@
+{% extends 'tienda/panel_base.html' %}
+{% load static %}
+
+{% block title %}
+    Centro de mensajes | Letra Viva
+{% endblock %}
+
+
+{% block panel_contenido %}
+
+<!-- ==========================================
+     CENTRO DE MENSAJES DEL ADMINISTRADOR
+=========================================== -->
+
+<section class="lv-admin-chat"
+         id="lv-admin-chat"
+         data-url-conversaciones="{% url 'tienda:admin_chat_conversaciones' %}"
+         data-url-mensajes="{% url 'tienda:admin_chat_mensajes' 0 %}"
+         data-url-enviar="{% url 'tienda:admin_chat_enviar' 0 %}"
+         data-url-leer="{% url 'tienda:admin_chat_leer' 0 %}">
+
+
+    <!-- ENCABEZADO GENERAL -->
+
+    <div class="lv-admin-chat-titulo">
+
+        <div>
+
+            <h1>
+
+                <i class="fa-solid fa-comments"></i>
+
+                Centro de mensajes
+
+            </h1>
+
+            <p>
+                Consulta y responde los mensajes
+                de los clientes de Librería Letra Viva.
+            </p>
+
+        </div>
+
+        <div class="lv-admin-chat-pendientes">
+
+            <i class="fa-solid fa-envelope"></i>
+
+            <strong id="lv-admin-total-no-leidos">
+
+                0
+
+            </strong>
+
+            <span>Mensajes pendientes</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONTENEDOR PRINCIPAL -->
+
+    <div class="lv-admin-chat-contenedor">
+
+
+        <!-- LISTADO DE CONVERSACIONES -->
+
+        <aside class="lv-admin-chat-sidebar">
+
+            <div class="lv-admin-chat-sidebar-titulo">
+
+                <h3>Conversaciones</h3>
+
+                <span id="lv-admin-total-conversaciones">
+
+                    0
+
+                </span>
+
+            </div>
+
+
+            <!-- BUSCADOR DE CLIENTES -->
+
+            <div class="lv-admin-chat-buscador">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="search"
+                       id="lv-admin-chat-buscar"
+                       placeholder="Buscar cliente..."
+                       aria-label="Buscar conversaciones">
+
+            </div>
+
+
+            <!-- LISTADO DINAMICO -->
+
+            <div class="lv-admin-chat-lista"
+                 id="lv-admin-chat-lista">
+
+                <div class="lv-admin-chat-vacio">
+
+                    <i class="fa-solid fa-inbox"></i>
+
+                    <p>
+                        No hay conversaciones disponibles.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- AREA DE CONVERSACION -->
+
+        <div class="lv-admin-chat-principal">
+
+
+            <!-- PANTALLA SIN CONVERSACION -->
+
+            <div class="lv-admin-chat-inicial"
+                 id="lv-admin-chat-inicial">
+
+                <div class="lv-admin-chat-inicial-icono">
+
+                    <i class="fa-solid fa-comments"></i>
+
+                </div>
+
+                <h2>Mensajes de Letra Viva</h2>
+
+                <p>
+                    Selecciona una conversación
+                    para consultar los mensajes
+                    y responder a tus clientes.
+                </p>
+
+                <span>
+                    Las conversaciones se actualizarán
+                    automáticamente.
+                </span>
+
+            </div>
+
+
+            <!-- CONVERSACION SELECCIONADA -->
+
+            <div class="lv-admin-chat-conversacion"
+                 id="lv-admin-chat-conversacion"
+                 hidden>
+
+
+                <!-- ENCABEZADO DEL CLIENTE -->
+
+                <div class="lv-admin-chat-cliente">
+
+                    <button type="button"
+                            id="lv-admin-chat-regresar"
+                            class="lv-admin-chat-regresar"
+                            aria-label="Regresar a conversaciones">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                    </button>
+
+
+                    <div class="lv-admin-chat-avatar">
+
+                        <i class="fa-solid fa-user"></i>
+
+                    </div>
+
+                    <div class="lv-admin-chat-cliente-datos">
+
+                        <h3 id="lv-admin-chat-nombre">
+
+                            Cliente
+
+                        </h3>
+
+                        <span>
+                            Cliente de Librería Letra Viva
+                        </span>
+
+                    </div>
+
+                    <div class="lv-admin-chat-privado">
+
+                        <i class="fa-solid fa-lock"></i>
+
+                        Conversación privada
+
+                    </div>
+
+                </div>
+
+
+                <!-- HISTORIAL DE MENSAJES -->
+
+                <div class="lv-admin-chat-historial"
+                     id="lv-admin-chat-historial"
+                     role="log"
+                     aria-label="Historial de conversación">
+
+                </div>
+
+
+                <!-- ESTADO DE LA CONVERSACION -->
+
+                <div class="lv-admin-chat-estado"
+                     id="lv-admin-chat-estado"
+                     role="status"
+                     aria-live="polite">
+
+                </div>
+
+
+                <!-- FORMULARIO DE RESPUESTA -->
+
+                <form class="lv-admin-chat-formulario"
+                      id="lv-admin-chat-formulario"
+                      method="POST">
+
+                    {% csrf_token %}
+
+                    <textarea
+                        id="lv-admin-chat-texto"
+                        name="contenido"
+                        placeholder="Escribe una respuesta..."
+                        aria-label="Respuesta al cliente"
+                        maxlength="2000"
+                        rows="1"
+                        required></textarea>
+
+                    <button type="submit"
+                            id="lv-admin-chat-enviar"
+                            class="lv-admin-chat-enviar"
+                            aria-label="Enviar respuesta">
+
+                        <i class="fa-solid fa-paper-plane"></i>
+
+                        <span>Enviar</span>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
