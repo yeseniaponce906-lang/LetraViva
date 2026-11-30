@@ -541,3 +541,136 @@ class Favorito(models.Model):
     def __str__(self):
 
         return f'{self.usuario.username} - {self.libro.titulo}'
+
+
+# ==========================================
+# MODELO DE CONVERSACIONES
+# ==========================================
+
+class Conversacion(models.Model):
+
+    cliente = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='conversacion_soporte'
+    )
+
+    fecha_creacion = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    fecha_actualizacion = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+
+        ordering = ['-fecha_actualizacion']
+
+        verbose_name = 'Conversación'
+
+        verbose_name_plural = 'Conversaciones'
+
+    @property
+    def ultimo_mensaje(self):
+
+        return self.mensajes.order_by(
+            '-fecha_envio',
+            '-id'
+        ).first()
+
+    @property
+    def pendientes_admin(self):
+
+        return self.mensajes.filter(
+            enviado_por_admin=False,
+            leido=False
+        ).count()
+
+    @property
+    def pendientes_cliente(self):
+
+        return self.mensajes.filter(
+            enviado_por_admin=True,
+            leido=False
+        ).count()
+
+    def __str__(self):
+
+        return f'Conversación con {self.cliente.username}'
+
+
+# ==========================================
+# MODELO DE MENSAJES
+# ==========================================
+
+class Mensaje(models.Model):
+
+    conversacion = models.ForeignKey(
+        Conversacion,
+        on_delete=models.CASCADE,
+        related_name='mensajes'
+    )
+
+    remitente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='mensajes_enviados'
+    )
+
+    contenido = models.TextField(
+        max_length=2000
+    )
+
+    enviado_por_admin = models.BooleanField(
+        default=False
+    )
+
+    leido = models.BooleanField(
+        default=False
+    )
+
+    fecha_envio = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    fecha_lectura = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+
+        ordering = ['fecha_envio', 'id']
+
+        verbose_name = 'Mensaje'
+
+        verbose_name_plural = 'Mensajes'
+
+        indexes = [
+
+            models.Index(
+                fields=[
+                    'conversacion',
+                    'fecha_envio'
+                ],
+                name='chat_conv_fecha_idx'
+            ),
+
+            models.Index(
+                fields=[
+                    'conversacion',
+                    'enviado_por_admin',
+                    'leido'
+                ],
+                name='chat_no_leidos_idx'
+            ),
+
+        ]
+
+    def __str__(self):
+
+        return (
+            f'{self.remitente.username}: '
+            f'{self.contenido[:50]}'
+        )
