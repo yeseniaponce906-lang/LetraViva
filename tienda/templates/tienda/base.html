@@ -801,12 +801,16 @@
 
     </footer>
 
-    <!-- JAVASCRIPT -->
+       <!-- JAVASCRIPT -->
 
     <script src="{% static 'tienda/js/script.js' %}"></script>
 
     {% block extra_js %}
     {% endblock %}
+
+    <!-- CHAT DE ATENCION AL CLIENTE -->
+
+    {% include 'tienda/chat_cliente.html' %}
 
 </body>
 
