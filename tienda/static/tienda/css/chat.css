@@ -1,0 +1,947 @@
+/* ==========================================
+   SISTEMA DE MENSAJERIA
+   LIBRERIA LETRA VIVA
+========================================== */
+
+.lv-chat,
+.lv-admin-chat {
+    --lv-vino: #65172c;
+    --lv-vino-oscuro: #48101f;
+    --lv-dorado: #c5a065;
+    --lv-crema: #f6f0e7;
+    --lv-blanco: #ffffff;
+    --lv-texto: #333333;
+    --lv-borde: #e8e0d8;
+}
+
+.lv-chat *,
+.lv-admin-chat * {
+    box-sizing: border-box;
+}
+
+.lv-chat [hidden],
+.lv-admin-chat [hidden],
+.lv-admin-menu-contador[hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   CHAT FLOTANTE DEL CLIENTE
+========================================== */
+
+.lv-chat {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 9999;
+    font-family: inherit;
+}
+
+.lv-chat-boton {
+    position: relative;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 2px solid var(--lv-dorado);
+    background: var(--lv-vino);
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .22);
+    transition: transform .2s, background .2s;
+}
+
+.lv-chat-boton:hover {
+    background: var(--lv-vino-oscuro);
+    transform: scale(1.07);
+}
+
+.lv-chat-notificacion {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #dc2626;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+}
+
+
+/* ==========================================
+   VENTANA DEL CHAT
+========================================== */
+
+.lv-chat-ventana {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 370px;
+    height: 510px;
+    max-height: calc(100dvh - 120px);
+    background: white;
+    border: 1px solid var(--lv-borde);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 45px rgba(0, 0, 0, .22);
+    animation: lv-chat-aparecer .25s ease;
+}
+
+@keyframes lv-chat-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==========================================
+   ENCABEZADO DEL CHAT
+========================================== */
+
+.lv-chat-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    background: var(--lv-vino);
+    color: white;
+    flex-shrink: 0;
+}
+
+.lv-chat-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: white;
+    color: var(--lv-vino);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.lv-chat-informacion {
+    flex: 1;
+    min-width: 0;
+}
+
+.lv-chat-informacion h3 {
+    margin: 0 0 4px;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lv-chat-informacion span {
+    font-size: 12px;
+    color: #ead9c5;
+}
+
+.lv-chat-cerrar {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+    padding: 8px;
+}
+
+
+/* ==========================================
+   HISTORIAL DE MENSAJES
+========================================== */
+
+.lv-chat-mensajes,
+.lv-admin-chat-historial {
+    background: var(--lv-crema);
+    padding: 17px;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overscroll-behavior: contain;
+}
+
+.lv-chat-bienvenida {
+    text-align: center;
+    background: white;
+    border: 1px solid var(--lv-borde);
+    padding: 20px 15px;
+    border-radius: 13px;
+    color: var(--lv-texto);
+    margin: auto 0;
+}
+
+.lv-chat-bienvenida > i {
+    font-size: 28px;
+    color: var(--lv-vino);
+    margin-bottom: 10px;
+}
+
+.lv-chat-bienvenida h4 {
+    color: var(--lv-vino);
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.lv-chat-bienvenida p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 10px;
+}
+
+.lv-chat-bienvenida span {
+    display: block;
+    color: #777777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   BURBUJAS DE MENSAJES
+========================================== */
+
+.lv-mensaje {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start;
+    max-width: 83%;
+    background: white;
+    color: var(--lv-texto);
+    border-radius: 3px 13px 13px 13px;
+    padding: 10px 13px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .05);
+}
+
+.lv-mensaje-propio {
+    align-self: flex-end;
+    background: var(--lv-vino);
+    color: white;
+    border-radius: 13px 3px 13px 13px;
+}
+
+.lv-mensaje-contenido {
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: inherit;
+}
+
+.lv-mensaje-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #888888;
+}
+
+.lv-mensaje-propio .lv-mensaje-meta {
+    color: #ead9c5;
+}
+
+.lv-mensaje-leido {
+    color: #8bd5ff;
+    font-weight: bold;
+}
+
+.lv-mensaje-fecha {
+    align-self: center;
+    background: #e7ddd1;
+    color: #6c625a;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+
+/* ==========================================
+   FORMULARIO DEL CHAT
+========================================== */
+
+.lv-chat-formulario,
+.lv-admin-chat-formulario {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px;
+    background: white;
+    border-top: 1px solid var(--lv-borde);
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.lv-chat-formulario textarea,
+.lv-admin-chat-formulario textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 43px;
+    max-height: 110px;
+    resize: none;
+    padding: 12px 15px;
+    background: #fafafa;
+    border: 1px solid #dedede;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    color: #333333;
+    margin: 0;
+}
+
+.lv-chat-formulario textarea:focus,
+.lv-admin-chat-formulario textarea:focus {
+    border-color: var(--lv-vino);
+}
+
+.lv-chat-enviar,
+.lv-admin-chat-enviar {
+    background: var(--lv-vino);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    transition: background .2s;
+}
+
+.lv-chat-enviar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    font-size: 17px;
+}
+
+.lv-chat-enviar:hover,
+.lv-admin-chat-enviar:hover {
+    background: var(--lv-vino-oscuro);
+}
+
+.lv-chat-enviar:disabled,
+.lv-admin-chat-enviar:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.lv-chat-estado,
+.lv-admin-chat-estado {
+    color: #b91c1c;
+    font-size: 12px;
+    text-align: center;
+    background: white;
+}
+
+.lv-chat-estado:not(:empty),
+.lv-admin-chat-estado:not(:empty) {
+    padding: 8px;
+}
+
+.lv-chat-pie {
+    padding: 8px;
+    font-size: 10px;
+    color: #777777;
+    text-align: center;
+    background: white;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   CHAT PARA VISITANTES SIN CUENTA
+========================================== */
+
+.lv-chat-invitado {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+    padding: 25px;
+    background: var(--lv-crema);
+}
+
+.lv-chat-invitado-icono {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: white;
+    color: var(--lv-vino);
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lv-chat-invitado h3 {
+    color: var(--lv-vino);
+    margin: 0;
+    font-size: 20px;
+}
+
+.lv-chat-invitado p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #666666;
+    margin: 0;
+}
+
+.lv-chat-acceso,
+.lv-chat-registro {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.lv-chat-acceso {
+    background: var(--lv-vino);
+    color: white;
+}
+
+.lv-chat-registro {
+    border: 1px solid var(--lv-vino);
+    color: var(--lv-vino);
+    background: white;
+}
+
+
+/* ==========================================
+   CONTADOR DEL MENU ADMINISTRATIVO
+========================================== */
+
+.lv-admin-menu-mensajes {
+    position: relative;
+}
+
+.lv-admin-menu-mensajes .lv-admin-menu-contador {
+    margin-left: auto;
+    padding: 3px 7px;
+    min-width: 23px;
+    min-height: 23px;
+    border-radius: 20px;
+    background: #c5a065;
+    color: #48101f;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* ==========================================
+   CENTRO DE MENSAJES DEL ADMINISTRADOR
+========================================== */
+
+.lv-admin-chat {
+    width: 100%;
+    min-width: 0;
+}
+
+.lv-admin-chat-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.lv-admin-chat-titulo h1 {
+    font-size: 27px;
+    color: var(--lv-vino);
+    margin: 0 0 8px;
+}
+
+.lv-admin-chat-titulo p {
+    color: #777777;
+    font-size: 14px;
+    margin: 0;
+}
+
+.lv-admin-chat-pendientes {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: white;
+    border: 1px solid var(--lv-borde);
+    border-left: 4px solid var(--lv-dorado);
+    padding: 15px;
+    border-radius: 10px;
+    color: var(--lv-vino);
+}
+
+.lv-admin-chat-pendientes strong {
+    font-size: 23px;
+}
+
+.lv-admin-chat-pendientes span {
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   CONTENEDOR PRINCIPAL
+========================================== */
+
+.lv-admin-chat-contenedor {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    width: 100%;
+    height: 650px;
+    background: white;
+    border: 1px solid var(--lv-borde);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+}
+
+
+/* ==========================================
+   LISTA DE CONVERSACIONES
+========================================== */
+
+.lv-admin-chat-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: #fcfaf7;
+    border-right: 1px solid var(--lv-borde);
+}
+
+.lv-admin-chat-sidebar-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px;
+    background: var(--lv-vino);
+    color: white;
+}
+
+.lv-admin-chat-sidebar-titulo h3 {
+    font-size: 16px;
+    color: white;
+    margin: 0;
+}
+
+.lv-admin-chat-sidebar-titulo span {
+    background: rgba(255, 255, 255, .16);
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.lv-admin-chat-buscador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid var(--lv-borde);
+    border-radius: 8px;
+    margin: 12px;
+    padding: 10px;
+    color: #888888;
+}
+
+.lv-admin-chat-buscador input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    outline: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lv-admin-chat-lista {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.lv-conversacion-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    background: transparent;
+    color: var(--lv-texto);
+    padding: 15px 12px;
+    border: none;
+    border-bottom: 1px solid #eee7df;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.lv-conversacion-item:hover {
+    background: #f2e8e5;
+}
+
+.lv-conversacion-item.activa {
+    background: #eedfe1;
+    box-shadow: inset 4px 0 var(--lv-vino);
+}
+
+.lv-conversacion-avatar {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--lv-vino);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.lv-conversacion-datos {
+    flex: 1;
+    min-width: 0;
+}
+
+.lv-conversacion-nombre {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--lv-vino);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lv-conversacion-preview {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #777777;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lv-conversacion-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.lv-conversacion-hora {
+    font-size: 10px;
+    color: #888888;
+}
+
+.lv-conversacion-pendientes {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 20px;
+    color: white;
+    background: var(--lv-vino);
+    font-size: 11px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.lv-admin-chat-vacio {
+    padding: 40px 15px;
+    text-align: center;
+    color: #999999;
+    font-size: 13px;
+}
+
+.lv-admin-chat-vacio i {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+
+/* ==========================================
+   AREA DE CONVERSACION DEL ADMINISTRADOR
+========================================== */
+
+.lv-admin-chat-principal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--lv-crema);
+}
+
+.lv-admin-chat-inicial {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px;
+    gap: 15px;
+}
+
+.lv-admin-chat-inicial-icono {
+    width: 100px;
+    height: 100px;
+    background: white;
+    color: var(--lv-vino);
+    border-radius: 50%;
+    font-size: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--lv-dorado);
+}
+
+.lv-admin-chat-inicial h2 {
+    color: var(--lv-vino);
+    margin: 0;
+    font-size: 23px;
+}
+
+.lv-admin-chat-inicial p {
+    max-width: 350px;
+    color: #666666;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.lv-admin-chat-inicial span {
+    font-size: 12px;
+    color: #999999;
+}
+
+.lv-admin-chat-conversacion {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+.lv-admin-chat-cliente {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border-bottom: 1px solid var(--lv-borde);
+    flex-shrink: 0;
+}
+
+.lv-admin-chat-avatar {
+    width: 45px;
+    height: 45px;
+    background: var(--lv-vino);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.lv-admin-chat-cliente-datos {
+    flex: 1;
+    min-width: 0;
+}
+
+.lv-admin-chat-cliente-datos h3 {
+    color: var(--lv-vino);
+    font-size: 17px;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.lv-admin-chat-cliente-datos span {
+    color: #888888;
+    font-size: 12px;
+}
+
+.lv-admin-chat-privado {
+    color: #888888;
+    font-size: 11px;
+}
+
+.lv-admin-chat-regresar {
+    display: none;
+    background: transparent;
+    color: var(--lv-vino);
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.lv-admin-chat-formulario {
+    padding: 15px;
+}
+
+.lv-admin-chat-enviar {
+    gap: 8px;
+    padding: 12px 18px;
+    min-height: 43px;
+    border-radius: 22px;
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   BARRAS DE DESPLAZAMIENTO
+========================================== */
+
+.lv-chat-mensajes::-webkit-scrollbar,
+.lv-admin-chat-historial::-webkit-scrollbar,
+.lv-admin-chat-lista::-webkit-scrollbar {
+    width: 6px;
+}
+
+.lv-chat-mensajes::-webkit-scrollbar-thumb,
+.lv-admin-chat-historial::-webkit-scrollbar-thumb,
+.lv-admin-chat-lista::-webkit-scrollbar-thumb {
+    background: #c9b6aa;
+    border-radius: 10px;
+}
+
+
+/* ==========================================
+   ADAPTACION A TABLETAS Y CELULARES
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .lv-admin-chat-contenedor {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .lv-admin-chat-privado {
+        display: none;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .lv-admin-chat-contenedor {
+        grid-template-columns: minmax(0, 1fr);
+        height: 580px;
+    }
+
+    .lv-admin-chat-principal {
+        display: none;
+    }
+
+    .lv-admin-chat-contenedor.lv-conversacion-abierta
+    .lv-admin-chat-sidebar {
+        display: none;
+    }
+
+    .lv-admin-chat-contenedor.lv-conversacion-abierta
+    .lv-admin-chat-principal {
+        display: flex;
+    }
+
+    .lv-admin-chat-regresar {
+        display: block;
+    }
+
+    .lv-admin-chat-titulo h1 {
+        font-size: 22px;
+    }
+
+    .lv-admin-chat-pendientes {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .lv-chat {
+        right: 14px;
+        bottom: 14px;
+    }
+
+    .lv-chat-boton {
+        width: 56px;
+        height: 56px;
+        font-size: 24px;
+    }
+
+    .lv-chat-ventana {
+        position: fixed;
+        right: 10px;
+        left: 10px;
+        bottom: 82px;
+        width: auto;
+        height: 500px;
+        max-height: calc(100dvh - 95px);
+        border-radius: 14px;
+    }
+
+    .lv-chat-encabezado {
+        padding: 13px;
+    }
+
+    .lv-chat-informacion h3 {
+        font-size: 14px;
+    }
+
+    .lv-chat-formulario textarea,
+    .lv-admin-chat-formulario textarea {
+        font-size: 16px;
+    }
+
+    .lv-admin-chat-enviar span {
+        display: none;
+    }
+
+    .lv-admin-chat-enviar {
+        width: 43px;
+        height: 43px;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .lv-mensaje {
+        max-width: 90%;
+    }
+
+}
