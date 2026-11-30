@@ -3497,3 +3497,579 @@ def panel_admin(request):
         contexto
 
     )
+
+
+# ==========================================
+# SISTEMA DE MENSAJERIA - LETRA VIVA
+# ==========================================
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+from django.views.decorators.cache import never_cache
+from django.utils import timezone
+from django.db import transaction
+
+from .models import Conversacion, Mensaje
+
+
+# ==========================================
+# SERIALIZAR MENSAJES
+# ==========================================
+
+def datos_mensaje_chat(mensaje):
+
+    return {
+
+        'id': mensaje.pk,
+
+        'contenido': mensaje.contenido,
+
+        'remitente': (
+            'Atención Letra Viva'
+            if mensaje.enviado_por_admin
+            else mensaje.remitente.username
+        ),
+
+        'enviado_por_admin': mensaje.enviado_por_admin,
+
+        'leido': mensaje.leido,
+
+        'fecha': timezone.localtime(
+            mensaje.fecha_envio
+        ).strftime('%d/%m/%Y'),
+
+        'hora': timezone.localtime(
+            mensaje.fecha_envio
+        ).strftime('%H:%M'),
+
+    }
+
+
+# ==========================================
+# CONSULTAR MENSAJES DEL CLIENTE
+# ==========================================
+
+@never_cache
+@login_required
+@require_GET
+def chat_cliente_mensajes(request):
+
+    if request.user.is_staff:
+
+        return JsonResponse(
+            {'error': 'Acceso no permitido.'},
+            status=403
+        )
+
+    conversacion = Conversacion.objects.filter(
+        cliente=request.user
+    ).first()
+
+    if conversacion is None:
+
+        return JsonResponse({
+
+            'mensajes': [],
+
+            'total_no_leidos': 0,
+
+        })
+
+    mensajes_chat = list(
+
+        conversacion.mensajes.select_related(
+            'remitente'
+        ).order_by(
+            '-fecha_envio',
+            '-id'
+        )[:100]
+
+    )
+
+    mensajes_chat.reverse()
+
+    return JsonResponse({
+
+        'mensajes': [
+
+            datos_mensaje_chat(mensaje)
+
+            for mensaje in mensajes_chat
+
+        ],
+
+        'total_no_leidos':
+            conversacion.pendientes_cliente,
+
+    })
+
+
+# ==========================================
+# ENVIAR MENSAJE COMO CLIENTE
+# ==========================================
+
+@never_cache
+@login_required
+@require_POST
+def chat_cliente_enviar(request):
+
+    if request.user.is_staff:
+
+        return JsonResponse(
+            {'error': 'Acceso no permitido.'},
+            status=403
+        )
+
+    contenido = request.POST.get(
+        'contenido', ''
+    ).strip()
+
+    if not contenido:
+
+        return JsonResponse({
+
+            'error': 'Escribe un mensaje.'
+
+        }, status=400)
+
+    if len(contenido) > 2000:
+
+        return JsonResponse({
+
+            'error': 'El mensaje supera los 2000 caracteres.'
+
+        }, status=400)
+
+    with transaction.atomic():
+
+        conversacion, creado = (
+            Conversacion.objects.get_or_create(
+                cliente=request.user
+            )
+        )
+
+        mensaje = Mensaje.objects.create(
+
+            conversacion=conversacion,
+
+            remitente=request.user,
+
+            contenido=contenido,
+
+            enviado_por_admin=False,
+
+        )
+
+        Conversacion.objects.filter(
+
+            pk=conversacion.pk
+
+        ).update(
+
+            fecha_actualizacion=timezone.now()
+
+        )
+
+    return JsonResponse({
+
+        'success': True,
+
+        'mensaje': datos_mensaje_chat(mensaje),
+
+    }, status=201)
+
+
+# ==========================================
+# MARCAR MENSAJES LEIDOS POR EL CLIENTE
+# ==========================================
+
+@never_cache
+@login_required
+@require_POST
+def chat_cliente_leer(request):
+
+    if request.user.is_staff:
+
+        return JsonResponse(
+            {'error': 'Acceso no permitido.'},
+            status=403
+        )
+
+    try:
+
+        ultimo_id = int(
+            request.POST.get('ultimo_id', 0)
+        )
+
+    except (ValueError, TypeError):
+
+        return JsonResponse(
+            {'error': 'Identificador inválido.'},
+            status=400
+        )
+
+    Mensaje.objects.filter(
+
+        conversacion__cliente=request.user,
+
+        enviado_por_admin=True,
+
+        leido=False,
+
+        pk__lte=ultimo_id,
+
+    ).update(
+
+        leido=True,
+
+        fecha_lectura=timezone.now()
+
+    )
+
+    return JsonResponse({
+
+        'success': True,
+
+    })
+
+
+# ==========================================
+# PANEL DE MENSAJERIA DEL ADMINISTRADOR
+# ==========================================
+
+@never_cache
+@administrador_requerido
+@require_GET
+def admin_mensajes(request):
+
+    return render(
+
+        request,
+
+        'tienda/admin_mensajes.html',
+
+        {
+
+            'seccion_activa': 'mensajes',
+
+        }
+
+    )
+
+
+# ==========================================
+# LISTADO DE CONVERSACIONES
+# ==========================================
+
+@never_cache
+@administrador_requerido
+@require_GET
+def admin_chat_conversaciones(request):
+
+    conversaciones = Conversacion.objects.select_related(
+
+        'cliente'
+
+    ).order_by(
+
+        '-fecha_actualizacion'
+
+    )
+
+    busqueda = request.GET.get(
+        'q', ''
+    ).strip()
+
+    if busqueda:
+
+        conversaciones = conversaciones.filter(
+
+            Q(cliente__username__icontains=busqueda)
+
+            | Q(cliente__first_name__icontains=busqueda)
+
+            | Q(cliente__last_name__icontains=busqueda)
+
+        )
+
+    resultados = []
+
+    for conversacion in conversaciones[:100]:
+
+        ultimo = conversacion.ultimo_mensaje
+
+        resultados.append({
+
+            'id': conversacion.pk,
+
+            'cliente': (
+
+                conversacion.cliente.get_full_name()
+
+                or conversacion.cliente.username
+
+            ),
+
+            'username':
+                conversacion.cliente.username,
+
+            'ultimo_mensaje': (
+
+                ultimo.contenido[:100]
+
+                if ultimo
+
+                else 'Sin mensajes'
+
+            ),
+
+            'hora': (
+
+                timezone.localtime(
+                    ultimo.fecha_envio
+                ).strftime('%H:%M')
+
+                if ultimo
+
+                else ''
+
+            ),
+
+            'no_leidos':
+                conversacion.pendientes_admin,
+
+        })
+
+    total_no_leidos = Mensaje.objects.filter(
+
+        enviado_por_admin=False,
+
+        leido=False
+
+    ).count()
+
+    return JsonResponse({
+
+        'conversaciones': resultados,
+
+        'total_no_leidos': total_no_leidos,
+
+    })
+
+
+# ==========================================
+# CONSULTAR CONVERSACION COMO ADMIN
+# ==========================================
+
+@never_cache
+@administrador_requerido
+@require_GET
+def admin_chat_mensajes(request, pk):
+
+    conversacion = get_object_or_404(
+
+        Conversacion.objects.select_related(
+            'cliente'
+        ),
+
+        pk=pk
+
+    )
+
+    mensajes_chat = list(
+
+        conversacion.mensajes.select_related(
+            'remitente'
+        ).order_by(
+            '-fecha_envio',
+            '-id'
+        )[:100]
+
+    )
+
+    mensajes_chat.reverse()
+
+    return JsonResponse({
+
+        'conversacion_id': conversacion.pk,
+
+        'cliente': (
+
+            conversacion.cliente.get_full_name()
+
+            or conversacion.cliente.username
+
+        ),
+
+        'mensajes': [
+
+            datos_mensaje_chat(mensaje)
+
+            for mensaje in mensajes_chat
+
+        ],
+
+    })
+
+
+# ==========================================
+# ENVIAR RESPUESTA COMO ADMINISTRADOR
+# ==========================================
+
+@never_cache
+@administrador_requerido
+@require_POST
+def admin_chat_enviar(request, pk):
+
+    conversacion = get_object_or_404(
+
+        Conversacion,
+
+        pk=pk
+
+    )
+
+    contenido = request.POST.get(
+
+        'contenido', ''
+
+    ).strip()
+
+    if not contenido:
+
+        return JsonResponse({
+
+            'error': 'Escribe un mensaje.'
+
+        }, status=400)
+
+    if len(contenido) > 2000:
+
+        return JsonResponse({
+
+            'error': 'El mensaje supera los 2000 caracteres.'
+
+        }, status=400)
+
+    with transaction.atomic():
+
+        mensaje = Mensaje.objects.create(
+
+            conversacion=conversacion,
+
+            remitente=request.user,
+
+            contenido=contenido,
+
+            enviado_por_admin=True,
+
+        )
+
+        Conversacion.objects.filter(
+
+            pk=conversacion.pk
+
+        ).update(
+
+            fecha_actualizacion=timezone.now()
+
+        )
+
+    return JsonResponse({
+
+        'success': True,
+
+        'mensaje': datos_mensaje_chat(mensaje),
+
+    }, status=201)
+
+
+# ==========================================
+# MARCAR MENSAJES LEIDOS POR ADMIN
+# ==========================================
+
+@never_cache
+@administrador_requerido
+@require_POST
+def admin_chat_leer(request, pk):
+
+    conversacion = get_object_or_404(
+
+        Conversacion,
+
+        pk=pk
+
+    )
+
+    try:
+
+        ultimo_id = int(
+            request.POST.get('ultimo_id', 0)
+        )
+
+    except (ValueError, TypeError):
+
+        return JsonResponse(
+            {'error': 'Identificador inválido.'},
+            status=400
+        )
+
+    conversacion.mensajes.filter(
+
+        enviado_por_admin=False,
+
+        leido=False,
+
+        pk__lte=ultimo_id,
+
+    ).update(
+
+        leido=True,
+
+        fecha_lectura=timezone.now()
+
+    )
+
+    return JsonResponse({
+
+        'success': True,
+
+    })
+
+
+# ==========================================
+# CONTADOR DE MENSAJES SIN LEER
+# ==========================================
+
+@never_cache
+@login_required
+@require_GET
+def chat_no_leidos(request):
+
+    if request.user.is_staff:
+
+        total = Mensaje.objects.filter(
+
+            enviado_por_admin=False,
+
+            leido=False
+
+        ).count()
+
+    else:
+
+        total = Mensaje.objects.filter(
+
+            conversacion__cliente=request.user,
+
+            enviado_por_admin=True,
+
+            leido=False
+
+        ).count()
+
+    return JsonResponse({
+
+        'total_no_leidos': total,
+
+    })
