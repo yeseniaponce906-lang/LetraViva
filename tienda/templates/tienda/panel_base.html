@@ -141,6 +141,37 @@ Administración | Librería Letra Viva
 
         {% endif %}
 
+
+        <!-- ==========================================
+             NUEVO SISTEMA DE MENSAJERÍA
+        =========================================== -->
+
+        {% if user.is_authenticated and user.is_staff %}
+
+            <a href="{% url 'tienda:admin_mensajes' %}"
+               id="lv-admin-menu-mensajes"
+               class="lv-admin-menu-mensajes {% if seccion_activa == 'mensajes' %}panel-activo{% endif %}"
+               data-url-notificaciones="{% url 'tienda:chat_no_leidos' %}">
+
+                <i class="fa-solid fa-comments"></i>
+
+                Mensajes
+
+                <span class="lv-admin-menu-contador"
+                      id="lv-admin-menu-contador"
+                      aria-label="Mensajes sin leer"
+                      aria-live="polite"
+                      hidden>
+
+                    0
+
+                </span>
+
+            </a>
+
+        {% endif %}
+
+
         <!-- VER TIENDA -->
 
         <a href="{% url 'tienda:inicio' %}">
