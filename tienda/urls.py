@@ -241,14 +241,10 @@ urlpatterns = [
         name='admin_pedido_estado'
     ),
 
-]
 
-
-# ==========================================
-# FAVORITOS Y RESEÑAS PERSONALES
-# ==========================================
-
-urlpatterns += [
+    # ==========================================
+    # FAVORITOS Y RESEÑAS PERSONALES
+    # ==========================================
 
     path(
         'favoritos/',
@@ -274,53 +270,102 @@ urlpatterns += [
         name='mis_resenas'
     ),
 
-]
 
-
-# ==========================================
-# ADMINISTRACIÓN DE USUARIOS
-# ==========================================
-
-urlpatterns += [
+    # ==========================================
+    # ADMINISTRACIÓN DE USUARIOS
+    # ==========================================
 
     path(
-
         'panel/usuarios/',
-
         views.admin_usuarios,
-
         name='admin_usuarios'
-
     ),
 
     path(
-
         'panel/usuarios/editar/<int:pk>/',
-
         views.admin_usuario_editar,
-
         name='admin_usuario_editar'
-
     ),
 
     path(
-
         'panel/usuarios/estado/<int:pk>/',
-
         views.admin_usuario_estado,
-
         name='admin_usuario_estado'
-
     ),
 
     path(
-
         'panel/usuarios/detalle/<int:pk>/',
-
         views.admin_usuario_detalle,
-
         name='admin_usuario_detalle'
+    ),
 
+
+    # ==========================================
+    # CHAT DEL CLIENTE
+    # ==========================================
+
+    path(
+        'chat/mensajes/',
+        views.chat_cliente_mensajes,
+        name='chat_cliente_mensajes'
+    ),
+
+    path(
+        'chat/enviar/',
+        views.chat_cliente_enviar,
+        name='chat_cliente_enviar'
+    ),
+
+    path(
+        'chat/leer/',
+        views.chat_cliente_leer,
+        name='chat_cliente_leer'
+    ),
+
+
+    # ==========================================
+    # CHAT DEL ADMINISTRADOR
+    # ==========================================
+
+    path(
+        'panel/mensajes/',
+        views.admin_mensajes,
+        name='admin_mensajes'
+    ),
+
+    path(
+        'panel/chat/conversaciones/',
+        views.admin_chat_conversaciones,
+        name='admin_chat_conversaciones'
+    ),
+
+    path(
+        'panel/chat/<int:pk>/mensajes/',
+        views.admin_chat_mensajes,
+        name='admin_chat_mensajes'
+    ),
+
+    path(
+        'panel/chat/<int:pk>/enviar/',
+        views.admin_chat_enviar,
+        name='admin_chat_enviar'
+    ),
+
+    path(
+        'panel/chat/<int:pk>/leer/',
+        views.admin_chat_leer,
+        name='admin_chat_leer'
+    ),
+
+
+    # ==========================================
+    # NOTIFICACIONES DE MENSAJERÍA
+    # ==========================================
+
+    path(
+        'chat/no-leidos/',
+        views.chat_no_leidos,
+        name='chat_no_leidos'
     ),
 
 ]
