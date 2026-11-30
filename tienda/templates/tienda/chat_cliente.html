@@ -1,0 +1,208 @@
+{% load static %}
+
+<!-- ==========================================
+     CHAT FLOTANTE - LIBRERIA LETRA VIVA
+=========================================== -->
+
+{% if not user.is_staff %}
+
+<div class="lv-chat"
+     id="lv-chat"
+     data-autenticado="{{ user.is_authenticated|yesno:'true,false' }}">
+
+    <!-- BOTON FLOTANTE -->
+
+    <button type="button"
+            class="lv-chat-boton"
+            id="lv-chat-boton"
+            title="Atención al cliente"
+            aria-label="Abrir chat de atención al cliente"
+            aria-controls="lv-chat-ventana"
+            aria-expanded="false">
+
+        <i class="fa-solid fa-comments"></i>
+
+        <span class="lv-chat-notificacion"
+              id="lv-chat-notificacion"
+              hidden>
+
+            0
+
+        </span>
+
+    </button>
+
+
+    <!-- VENTANA DEL CHAT -->
+
+    <section class="lv-chat-ventana"
+             id="lv-chat-ventana"
+             aria-label="Chat de atención al cliente"
+             hidden>
+
+
+        <!-- ENCABEZADO -->
+
+        <div class="lv-chat-encabezado">
+
+            <div class="lv-chat-avatar">
+
+                <i class="fa-solid fa-headset"></i>
+
+            </div>
+
+            <div class="lv-chat-informacion">
+
+                <h3>Atención Letra Viva</h3>
+
+                <span>Estamos para ayudarte</span>
+
+            </div>
+
+            <button type="button"
+                    class="lv-chat-cerrar"
+                    id="lv-chat-cerrar"
+                    aria-label="Cerrar chat">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        {% if user.is_authenticated %}
+
+
+            <!-- HISTORIAL DE MENSAJES -->
+
+            <div class="lv-chat-mensajes"
+                 id="lv-chat-mensajes"
+                 role="log"
+                 aria-label="Historial de mensajes">
+
+                <div class="lv-chat-bienvenida">
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    <h4>¡Bienvenido a Letra Viva!</h4>
+
+                    <p>
+                        Hola, {{ user.first_name|default:user.username }}.
+                        Escríbenos tus dudas sobre nuestros libros,
+                        pedidos o envíos.
+                    </p>
+
+                    <span>
+                        Nuestro equipo de atención al cliente
+                        te responderá lo antes posible.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ESTADO DEL CHAT -->
+
+            <div class="lv-chat-estado"
+                 id="lv-chat-estado"
+                 role="status"
+                 aria-live="polite">
+
+            </div>
+
+
+            <!-- FORMULARIO PARA ENVIAR MENSAJES -->
+
+            <form class="lv-chat-formulario"
+                  id="lv-chat-formulario"
+                  method="POST"
+                  action="{% url 'tienda:chat_cliente_enviar' %}"
+                  data-url-mensajes="{% url 'tienda:chat_cliente_mensajes' %}"
+                  data-url-leer="{% url 'tienda:chat_cliente_leer' %}"
+                  data-url-notificaciones="{% url 'tienda:chat_no_leidos' %}">
+
+                {% csrf_token %}
+
+                <textarea
+                    id="lv-chat-texto"
+                    name="contenido"
+                    placeholder="Escribe tu mensaje..."
+                    aria-label="Escribe tu mensaje"
+                    maxlength="2000"
+                    rows="1"
+                    required></textarea>
+
+                <button type="submit"
+                        class="lv-chat-enviar"
+                        id="lv-chat-enviar"
+                        title="Enviar mensaje"
+                        aria-label="Enviar mensaje">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+
+                </button>
+
+            </form>
+
+
+            <!-- PIE DEL CHAT -->
+
+            <div class="lv-chat-pie">
+
+                <i class="fa-solid fa-lock"></i>
+
+                Conversación privada con atención al cliente
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- MENSAJE PARA VISITANTES SIN CUENTA -->
+
+            <div class="lv-chat-invitado">
+
+                <div class="lv-chat-invitado-icono">
+
+                    <i class="fa-solid fa-comments"></i>
+
+                </div>
+
+                <h3>¡Hola! ¿Necesitas ayuda?</h3>
+
+                <p>
+
+                    Inicia sesión en tu cuenta para conversar
+                    directamente con nuestro administrador.
+
+                </p>
+
+                <a href="{% url 'tienda:login' %}"
+                   class="lv-chat-acceso">
+
+                    <i class="fa-solid fa-user"></i>
+
+                    Iniciar sesión
+
+                </a>
+
+                <a href="{% url 'tienda:registro' %}"
+                   class="lv-chat-registro">
+
+                    Crear una cuenta
+
+                </a>
+
+            </div>
+
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endif %}
